@@ -342,7 +342,7 @@
       left: 50%;
       z-index: 40;
       display: none;
-      width: min(92vw, 42rem);
+      width: min(94vw, 48rem);
       padding: 1.1rem 1.2rem 1.3rem;
       transform: translate(-50%, -50%);
       background: #fff;
@@ -378,11 +378,30 @@
 
     .mix-formula {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       gap: 0.7rem;
       flex-wrap: wrap;
       margin-top: 1.4rem;
+    }
+
+    .mix-pick {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 72px;
+    }
+
+    .mix-name {
+      margin: 0;
+      min-height: 1.15em;
+      max-width: 5.6rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      text-align: center;
     }
 
     .mix-confirm {
@@ -405,14 +424,82 @@
       outline-offset: 3px;
     }
 
+    .mix-confirm[hidden] {
+      display: none;
+    }
+
+    .mix-wordplay {
+      display: none;
+      margin: 1rem auto 0;
+      max-width: 36rem;
+      text-align: center;
+    }
+
+    .mix-wordplay.is-visible {
+      display: block;
+    }
+
+    .mix-wordplay p {
+      margin: 0.35rem 0;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      opacity: 0;
+      transition: opacity 450ms ease;
+    }
+
+    .mix-wordplay p.is-visible {
+      opacity: 1;
+    }
+
+    .mix-wordplay-result {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: opacity 450ms ease;
+    }
+
+    .mix-wordplay-result.is-visible {
+      opacity: 1;
+    }
+
+    .mix-wordplay-result.is-win {
+      display: block;
+      margin: 0.35rem 0;
+      color: #128a32;
+      font-size: clamp(1.4rem, 3.4vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .mix-wordplay-result.is-lose {
+      display: inline;
+      color: #c41616;
+    }
+
+    .mix-wordplay-continue {
+      display: none;
+      width: 0;
+      height: 0;
+      margin: 0.7rem auto 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 11px solid #000;
+    }
+
+    .mix-wordplay.is-continue .mix-wordplay-continue {
+      display: block;
+    }
+
+    .mix-panel.is-wordplay {
+      cursor: pointer;
+    }
+
     .result-screen {
       position: absolute;
       inset: 0;
       z-index: 3;
       display: none;
-      place-items: center;
-      align-content: center;
-      gap: 0.8rem;
       background: #000;
       color: #fff;
       font-family: "Courier New", Courier, monospace;
@@ -420,14 +507,190 @@
     }
 
     .result-screen.is-visible {
-      display: grid;
+      display: block;
+    }
+
+    .result-screen.is-pass {
+      background: #fff;
+      color: #1a1a1a;
     }
 
     .result-word {
+      position: absolute;
+      top: 0.45rem;
+      left: 50%;
+      z-index: 3;
+      transform: translateX(-50%);
       margin: 0;
+      width: max-content;
+      max-width: calc(100% - 1.6rem);
       font-weight: 700;
       letter-spacing: 0.08em;
-      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-size: clamp(1.35rem, 4.2vw, 2.5rem);
+      line-height: 1.05;
+    }
+
+    .result-screen.is-pass .result-word {
+      background-image: linear-gradient(
+        90deg,
+        #ff2d55,
+        #ff9500,
+        #ffd60a,
+        #34c759,
+        #32ade6,
+        #5856d6,
+        #ff2d95,
+        #ff2d55
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rainbow-slide 1.6s linear infinite;
+    }
+
+    @keyframes rainbow-slide {
+      from {
+        background-position: 0% 50%;
+      }
+      to {
+        background-position: 220% 50%;
+      }
+    }
+
+    .result-art {
+      display: none;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-rendering: auto;
+    }
+
+    .result-fail-art,
+    .result-win-art {
+      position: absolute;
+      left: 50%;
+      top: 3.15rem;
+      z-index: 1;
+      transform: translateX(-50%);
+      width: auto;
+      height: calc(100% - 6.55rem);
+      max-width: min(90%, 44rem);
+      max-height: calc(100% - 6.55rem);
+      margin: 0;
+    }
+
+    .result-screen.is-fail .result-fail-art,
+    .result-screen.is-pass .result-win-art {
+      display: block;
+    }
+
+    .result-subtitle {
+      position: absolute;
+      bottom: 0.45rem;
+      left: 50%;
+      z-index: 3;
+      transform: translateX(-50%);
+      margin: 0;
+      width: min(90%, 42rem);
+      max-width: min(90%, 42rem);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      font-size: clamp(0.72rem, 1.7vw, 1.02rem);
+      line-height: 1.25;
+    }
+
+    .result-confetti {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .result-confetti.is-active {
+      display: block;
+    }
+
+    .bake-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .bake-scene.is-visible {
+      display: block;
+    }
+
+    .bake-oven {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      image-rendering: auto;
+      pointer-events: none;
+    }
+
+    .bake-items {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bake-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(52px, 9.5vw, 74px);
+      height: clamp(52px, 9.5vw, 74px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #fff;
+      border: 3px solid #000;
+      transform: translate(-50%, -50%);
+      transition:
+        left 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        top 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        opacity 280ms ease 480ms;
+    }
+
+    .bake-item img {
+      display: block;
+      width: 86%;
+      height: 86%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .bake-item.is-inside {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.28);
+    }
+
+    .bake-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 90ms linear;
+    }
+
+    .bake-flash.is-on {
+      opacity: 1;
     }
 
     .mix-slot {
@@ -457,13 +720,14 @@
     }
 
     .mix-op {
+      margin-top: 1.35rem;
       font-size: 1.6rem;
       font-weight: 700;
       line-height: 1;
     }
 
     .mix-result {
-      margin: 0;
+      margin: 1.15rem 0 0;
       max-width: 16rem;
       font-size: clamp(0.85rem, 2vw, 1.05rem);
       font-weight: 700;
@@ -499,6 +763,10 @@
         -1px  0   0 #fff,
          1px  0   0 #fff;
     }
+
+    .song-credit.is-hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -508,16 +776,36 @@
   <div class="mix-panel" id="mixPanel" role="dialog" aria-modal="true" aria-labelledby="mixToggle" hidden>
     <button class="mix-close" id="mixClose" type="button" aria-label="Close mix ingredients">X</button>
     <div class="mix-formula">
-      <div class="mix-slot" id="mixSlotA" role="img" aria-label="First ingredient slot"></div>
+      <div class="mix-pick">
+        <div class="mix-slot" id="mixSlotA" role="img" aria-label="First ingredient slot"></div>
+        <p class="mix-name" id="mixNameA"></p>
+      </div>
       <span class="mix-op" aria-hidden="true">+</span>
-      <div class="mix-slot" id="mixSlotB" role="img" aria-label="Second ingredient slot"></div>
+      <div class="mix-pick">
+        <div class="mix-slot" id="mixSlotB" role="img" aria-label="Second ingredient slot"></div>
+        <p class="mix-name" id="mixNameB"></p>
+      </div>
+      <span class="mix-op" aria-hidden="true">-</span>
+      <div class="mix-pick">
+        <div class="mix-slot" id="mixSlotC" role="img" aria-label="Third ingredient slot"></div>
+        <p class="mix-name" id="mixNameC"></p>
+      </div>
       <span class="mix-op" aria-hidden="true">=</span>
       <p class="mix-result">THE LAST THING WE NEED FOR OUR CAKE?</p>
     </div>
     <button class="mix-confirm" id="mixConfirm" type="button">Confirm mix</button>
+    <div class="mix-wordplay" id="mixWordplay" hidden>
+      <p id="mixWordplayEquation"></p>
+      <p id="mixWordplayCombined"></p>
+      <p id="mixWordplayRemove"></p>
+      <span class="mix-wordplay-result" id="mixWordplayResult"></span>
+      <div class="mix-wordplay-continue" aria-hidden="true"></div>
+    </div>
   </div>
   <audio id="ambient" src="assets/petty-pranks.mp3" loop preload="auto"></audio>
-  <p class="song-credit">Song: Petty Pranks [Matt Stewart-Evans]</p>
+  <audio id="ovenDing" src="assets/oven-ding.wav" preload="auto"></audio>
+  <audio id="winSong" src="assets/happy-birthday.mp3" loop preload="auto"></audio>
+  <p class="song-credit" id="songCredit">Song: Petty Pranks [Matt Stewart-Evans]</p>
   <main class="stage">
     <div class="frame" id="frame">
       <img
@@ -543,7 +831,7 @@
       <img class="overlay" data-scene="fridge" data-target="sourcream" src="assets/overlay-sourcream.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="fridge" data-target="steak" src="assets/overlay-steak.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="fridge" data-target="salad" src="assets/overlay-salad.png" alt="" width="1024" height="574" />
-      <img class="overlay" data-scene="fridge" data-target="avocado" src="assets/overlay-avocado.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="fridge" data-target="olive" src="assets/overlay-avocado.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="cabinet" data-target="fork" src="assets/overlay-fork.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="cabinet" data-target="sugar" src="assets/overlay-sugar.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="outlet" data-target="outlet" src="assets/overlay-outlet-circle.png" alt="" width="1024" height="574" />
@@ -645,7 +933,7 @@
         <polygon class="fridge-item" data-food="sourcream" tabindex="0" role="button" aria-label="Sour cream" points="326,270 462,270 462,421 326,421" />
         <polygon class="fridge-item" data-food="steak" tabindex="0" role="button" aria-label="Steak" points="245,438 396,438 396,573 245,573" />
         <polygon class="fridge-item" data-food="salad" tabindex="0" role="button" aria-label="Salad" points="397,463 573,463 573,573 397,573" />
-        <polygon class="fridge-item" data-food="avocado" tabindex="0" role="button" aria-label="Avocado" points="556,447 708,447 708,573 556,573" />
+        <polygon class="fridge-item" data-food="olive" tabindex="0" role="button" aria-label="Olive" points="556,447 708,447 708,573 556,573" />
       </svg>
       <svg
         class="hotspots is-hidden"
@@ -675,8 +963,38 @@
         <p>What is this thing...? You don't know how to use this contraption!</p>
         <button class="oven-close" id="ovenClose" type="button" aria-label="Close oven message">X</button>
       </div>
+      <div class="bake-scene" id="bakeScene" hidden>
+        <img
+          class="bake-oven"
+          id="bakeOven"
+          src="assets/oven-open.png"
+          alt="An open empty oven"
+          width="802"
+          height="819"
+        />
+        <div class="bake-items" id="bakeItems" aria-hidden="true"></div>
+        <div class="bake-flash" id="bakeFlash" aria-hidden="true"></div>
+      </div>
       <div class="result-screen" id="resultScreen" hidden>
+        <canvas class="result-confetti" id="resultConfetti" aria-hidden="true"></canvas>
         <p class="result-word" id="resultWord">WIN</p>
+        <img
+          class="result-art result-fail-art"
+          id="resultFailArt"
+          src="assets/fail-toilet-1.png"
+          alt="A scribbled toilet with a white border"
+          width="592"
+          height="695"
+        />
+        <img
+          class="result-art result-win-art"
+          id="resultWinArt"
+          src="assets/win-cake.png"
+          alt="A messy two-tier cake piled with ingredients"
+          width="640"
+          height="653"
+        />
+        <p class="result-subtitle" id="resultSubtitle"></p>
       </div>
       <div class="fade" id="fade" aria-hidden="true"></div>
     </div>
@@ -703,9 +1021,38 @@
     const fridgeItems = [...document.querySelectorAll(".fridge-item")];
     const cabinetItems = [...document.querySelectorAll(".cabinet-item")];
     const outletItems = [...document.querySelectorAll(".outlet-item")];
-    const mixSlots = [document.getElementById("mixSlotA"), document.getElementById("mixSlotB")];
+    const mixSlots = [document.getElementById("mixSlotA"), document.getElementById("mixSlotB"), document.getElementById("mixSlotC")];
+    const mixNames = [document.getElementById("mixNameA"), document.getElementById("mixNameB"), document.getElementById("mixNameC")];
+    const mixWordplay = document.getElementById("mixWordplay");
+    const mixWordplayEquation = document.getElementById("mixWordplayEquation");
+    const mixWordplayCombined = document.getElementById("mixWordplayCombined");
+    const mixWordplayRemove = document.getElementById("mixWordplayRemove");
+    const mixWordplayResult = document.getElementById("mixWordplayResult");
     const resultScreen = document.getElementById("resultScreen");
     const resultWord = document.getElementById("resultWord");
+    const resultFailArt = document.getElementById("resultFailArt");
+    const resultWinArt = document.getElementById("resultWinArt");
+    const resultSubtitle = document.getElementById("resultSubtitle");
+    const resultConfetti = document.getElementById("resultConfetti");
+    const bakeScene = document.getElementById("bakeScene");
+    const bakeOven = document.getElementById("bakeOven");
+    const bakeItems = document.getElementById("bakeItems");
+    const bakeFlash = document.getElementById("bakeFlash");
+    const BAKE_OVENS = {
+      open: { src: "assets/oven-open.png", alt: "An open empty oven" },
+      closed: { src: "assets/oven-closed.png", alt: "A closed empty oven" },
+      "cake-closed": { src: "assets/oven-cake-closed.png", alt: "A closed oven with a cake inside" },
+      "cake-open": { src: "assets/oven-cake-open.png", alt: "An open oven with a cake inside" },
+    };
+    const OVEN_CAVITY = { x: 0.489, y: 0.543 };
+    const FAIL_TOILET_FRAMES = [
+      "assets/fail-toilet-1.png",
+      "assets/fail-toilet-2.png",
+      "assets/fail-toilet-3.png",
+    ];
+    const FAIL_SHAKE_MS = 120;
+    let failShakeTimer = null;
+    let failShakeIndex = 0;
     const CLOSEUPS = new Set(["fridge", "outlet", "cabinet"]);
     const RESULTS = new Set(["pass", "fail"]);
     const TEXT_FADE_MS = 450;
@@ -744,16 +1091,16 @@
     };
 
     const MIX_ITEMS = {
-      quorn: { src: "assets/item-quorn.png", label: "Quorn crispy nuggets" },
-      liquor: { src: "assets/item-liquor.png", label: "Liquor bottle" },
-      milk: { src: "assets/item-milk.png", label: "Milk" },
-      sourcream: { src: "assets/item-sourcream.png", label: "Sour cream" },
-      steak: { src: "assets/item-steak.png", label: "Steak" },
-      salad: { src: "assets/item-salad.png", label: "Salad" },
-      avocado: { src: "assets/item-avocado.png", label: "Avocado" },
-      fork: { src: "assets/item-fork.png", label: "Fork" },
-      sugar: { src: "assets/item-sugar.png", label: "Sugar" },
-      outlet: { src: "assets/item-outlet.png", label: "Outlet" },
+      quorn: { src: "assets/item-quorn.png", label: "Quorn crispy nuggets", shortLabel: "QUORN" },
+      liquor: { src: "assets/item-liquor.png", label: "Liquor bottle", shortLabel: "LIQUOR" },
+      milk: { src: "assets/item-milk.png", label: "Milk", shortLabel: "MILK" },
+      sourcream: { src: "assets/item-sourcream.png", label: "Sour cream", shortLabel: "SOUR CREAM" },
+      steak: { src: "assets/item-steak.png", label: "Steak", shortLabel: "STEAK" },
+      salad: { src: "assets/item-salad.png", label: "Salad", shortLabel: "SALAD" },
+      olive: { src: "assets/item-avocado.png", label: "Olive", shortLabel: "OLIVE" },
+      fork: { src: "assets/item-fork.png", label: "Fork", shortLabel: "FORK" },
+      sugar: { src: "assets/item-sugar.png", label: "Sugar", shortLabel: "SUGAR" },
+      outlet: { src: "assets/item-outlet.png", label: "Outlet", shortLabel: "OUTLET" },
     };
 
     const DOOR_INTRO =
@@ -801,6 +1148,10 @@
       "assets/item-sugar.png",
       "assets/overlay-outlet-circle.png",
       "assets/item-outlet.png",
+      "assets/oven-open.png",
+      "assets/oven-closed.png",
+      "assets/oven-cake-closed.png",
+      "assets/oven-cake-open.png",
     ].forEach((src) => {
       const image = new Image();
       image.src = src;
@@ -886,16 +1237,127 @@
       });
     }
 
+    function stopFailShake() {
+      if (failShakeTimer) {
+        clearInterval(failShakeTimer);
+        failShakeTimer = null;
+      }
+    }
+
+    function startFailShake() {
+      stopFailShake();
+      failShakeIndex = 0;
+      resultFailArt.src = FAIL_TOILET_FRAMES[0];
+      failShakeTimer = setInterval(() => {
+        failShakeIndex = (failShakeIndex + 1) % FAIL_TOILET_FRAMES.length;
+        resultFailArt.src = FAIL_TOILET_FRAMES[failShakeIndex];
+      }, FAIL_SHAKE_MS);
+    }
+
+    const CONFETTI_COLORS = [
+      "#ff2d55",
+      "#ff9500",
+      "#ffd60a",
+      "#34c759",
+      "#32ade6",
+      "#5856d6",
+      "#ff2d95",
+      "#111111",
+    ];
+    const CONFETTI_MS = 2200;
+    let confettiFrame = 0;
+    let confettiTimer = 0;
+
+    function stopWinConfetti() {
+      if (confettiFrame) {
+        cancelAnimationFrame(confettiFrame);
+        confettiFrame = 0;
+      }
+      if (confettiTimer) {
+        clearTimeout(confettiTimer);
+        confettiTimer = 0;
+      }
+      resultConfetti.classList.remove("is-active");
+      const ctx = resultConfetti.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, resultConfetti.width, resultConfetti.height);
+    }
+
+    function startWinConfetti() {
+      stopWinConfetti();
+      const width = resultScreen.clientWidth || 1024;
+      const height = resultScreen.clientHeight || 574;
+      resultConfetti.width = width;
+      resultConfetti.height = height;
+      resultConfetti.classList.add("is-active");
+      const ctx = resultConfetti.getContext("2d");
+      const pieces = Array.from({ length: 120 }, () => {
+        const horizontal = Math.random() > 0.45;
+        const size = 5 + Math.floor(Math.random() * 3);
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height * 0.9 - 8,
+          w: horizontal ? 18 + Math.floor(Math.random() * 26) : size,
+          h: horizontal ? size : 18 + Math.floor(Math.random() * 26),
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: 1.8 + Math.random() * 3.2,
+          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        };
+      });
+      const started = performance.now();
+
+      function tick(now) {
+        const elapsed = now - started;
+        ctx.clearRect(0, 0, width, height);
+        pieces.forEach((piece) => {
+          piece.x += piece.vx;
+          piece.y += piece.vy;
+          if (piece.y > height + 8) {
+            piece.y = -piece.h - Math.random() * 24;
+            piece.x = Math.random() * width;
+          }
+          ctx.fillStyle = piece.color;
+          ctx.fillRect(Math.round(piece.x), Math.round(piece.y), piece.w, piece.h);
+        });
+        if (elapsed < CONFETTI_MS) {
+          confettiFrame = requestAnimationFrame(tick);
+        } else {
+          stopWinConfetti();
+        }
+      }
+
+      confettiFrame = requestAnimationFrame(tick);
+      confettiTimer = setTimeout(stopWinConfetti, CONFETTI_MS + 80);
+    }
+
     function setScene(name, interactive) {
       currentScene = name;
       const isResult = RESULTS.has(name);
       resultScreen.hidden = !isResult;
       resultScreen.classList.toggle("is-visible", isResult);
+      resultScreen.classList.toggle("is-fail", name === "fail");
+      resultScreen.classList.toggle("is-pass", name === "pass");
+      hideBakeScene();
+      songCredit.classList.toggle("is-hidden", name === "pass");
       if (isResult) {
-        resultWord.textContent = name === "pass" ? "WIN" : "FAIL";
         scene.removeAttribute("src");
-        scene.alt = name === "pass" ? "Win screen" : "Fail screen";
+        if (name === "pass") {
+          stopFailShake();
+          resultWord.textContent = "OPERATION CAKE: SUCCESS!";
+          resultSubtitle.textContent =
+            "This cake came out piping hot and perfect! It looks positively SCRUMPTIOUS! Looks like we can start our party!";
+          scene.alt = "Win screen";
+          stopWinConfetti();
+        } else {
+          stopWinConfetti();
+          resultWord.textContent = "FAIL";
+          resultSubtitle.textContent =
+            "Maybe a party invitation full of CRAP isn't the most enticing thing in the world... Try again?";
+          scene.alt = "Fail screen";
+          startFailShake();
+        }
       } else {
+        stopFailShake();
+        stopWinConfetti();
         const next = SCENES[name];
         scene.src = next.src;
         scene.alt = next.alt;
@@ -910,15 +1372,18 @@
       if (name !== "kitchen") setOvenNote(false);
       kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen" && !ovenNoteOpen);
       showHighlight(null);
+      syncMusic();
     }
 
     function renderMixSlots() {
+      const emptyLabels = ["First ingredient slot", "Second ingredient slot", "Third ingredient slot"];
       mixSlots.forEach((slot, index) => {
         const itemId = pickedItems[index];
         slot.replaceChildren();
+        mixNames[index].textContent = "";
         if (!itemId) {
           slot.classList.remove("has-item");
-          slot.setAttribute("aria-label", index === 0 ? "First ingredient slot" : "Second ingredient slot");
+          slot.setAttribute("aria-label", emptyLabels[index]);
           return;
         }
         const item = MIX_ITEMS[itemId];
@@ -928,13 +1393,14 @@
         slot.appendChild(image);
         slot.classList.add("has-item");
         slot.setAttribute("aria-label", item.label);
+        mixNames[index].textContent = item.shortLabel;
       });
     }
 
     function pickMixItem(itemId) {
       if (!MIX_ITEMS[itemId]) return;
       pickedItems.push(itemId);
-      if (pickedItems.length > 2) pickedItems.shift();
+      if (pickedItems.length > 3) pickedItems.shift();
       renderMixSlots();
     }
 
@@ -979,18 +1445,207 @@
       transitioning = false;
     }
 
+    function mixWord(itemId) {
+      if (!itemId || !MIX_ITEMS[itemId]) return "?";
+      return MIX_ITEMS[itemId].shortLabel.replace(/\s+/g, "");
+    }
+
+    function subtractLetters(base, remove) {
+      const counts = {};
+      for (const letter of remove) counts[letter] = (counts[letter] || 0) + 1;
+      let leftover = "";
+      for (const letter of base) {
+        if (counts[letter]) counts[letter] -= 1;
+        else leftover += letter;
+      }
+      return leftover;
+    }
+
+    function lettersKey(word) {
+      return word.split("").sort().join("");
+    }
+
+    function resolveMix() {
+      const first = mixWord(pickedItems[0]);
+      const second = mixWord(pickedItems[1]);
+      const third = mixWord(pickedItems[2]);
+      const combined = `${first}${second}`;
+      const leftover = subtractLetters(combined, third);
+      const won = lettersKey(leftover) === "ENOV";
+      return { first, second, third, combined, leftover, won };
+    }
+
     function isWinningMix() {
-      return (
-        pickedItems.length === 2 &&
-        pickedItems.includes("sugar") &&
-        pickedItems.includes("milk")
-      );
+      return resolveMix().won;
+    }
+
+    let wordplayResolver = null;
+    let mixWordplayOpen = false;
+
+    function resetMixWordplay() {
+      mixWordplayOpen = false;
+      wordplayResolver = null;
+      mixPanel.classList.remove("is-wordplay");
+      mixWordplay.hidden = true;
+      mixWordplay.classList.remove("is-visible", "is-continue");
+      mixWordplay.removeAttribute("aria-label");
+      mixConfirm.hidden = false;
+      mixWordplay.insertBefore(mixWordplayResult, mixWordplay.querySelector(".mix-wordplay-continue"));
+      [mixWordplayEquation, mixWordplayCombined, mixWordplayRemove, mixWordplayResult].forEach((line) => {
+        line.textContent = "";
+        line.classList.remove("is-visible", "is-win", "is-lose");
+      });
+    }
+
+    function waitForWordplayContinue() {
+      mixWordplay.classList.add("is-continue");
+      mixPanel.classList.add("is-wordplay");
+      mixWordplay.setAttribute("aria-label", "Click to continue.");
+      return new Promise((resolve) => {
+        wordplayResolver = resolve;
+      });
+    }
+
+    function continueWordplay() {
+      if (!wordplayResolver || !mixWordplay.classList.contains("is-continue")) return;
+      const resolve = wordplayResolver;
+      wordplayResolver = null;
+      mixWordplay.classList.remove("is-continue");
+      mixPanel.classList.remove("is-wordplay");
+      resolve();
+    }
+
+    async function revealWordplayLine(line, text) {
+      line.textContent = text;
+      line.classList.add("is-visible");
+      await wait(700);
+    }
+
+    async function playMixWordplay() {
+      const mix = resolveMix();
+      mixConfirm.hidden = true;
+      mixWordplay.hidden = false;
+      mixWordplay.classList.add("is-visible");
+      mixWordplayOpen = true;
+      if (mix.won) {
+        await revealWordplayLine(
+          mixWordplayEquation,
+          `${mix.first} + ${mix.second} - ${mix.third} = OVEN`
+        );
+        await revealWordplayLine(mixWordplayCombined, mix.combined);
+        await revealWordplayLine(
+          mixWordplayRemove,
+          `${mix.combined} (remove the letters ${mix.third})`
+        );
+        mixWordplayResult.classList.add("is-win");
+        await revealWordplayLine(mixWordplayResult, "OVEN");
+      } else {
+        mixWordplayResult.classList.add("is-lose");
+        await revealWordplayLine(
+          mixWordplayEquation,
+          `${mix.first} + ${mix.second} - ${mix.third} = `
+        );
+        mixWordplayEquation.appendChild(mixWordplayResult);
+        mixWordplayResult.textContent = "CRAP";
+        mixWordplayResult.classList.add("is-visible");
+        await wait(700);
+      }
+      await waitForWordplayContinue();
+      mixWordplayOpen = false;
+    }
+
+    function hideBakeScene() {
+      bakeScene.hidden = true;
+      bakeScene.classList.remove("is-visible");
+      bakeItems.replaceChildren();
+      bakeFlash.classList.remove("is-on");
+    }
+
+    function showBakeOven(kind) {
+      const next = BAKE_OVENS[kind];
+      bakeOven.src = next.src;
+      bakeOven.alt = next.alt;
+      bakeScene.hidden = false;
+      bakeScene.classList.add("is-visible");
+    }
+
+    function ovenCavityPoint() {
+      const frameBox = bakeScene.getBoundingClientRect();
+      const ovenBox = bakeOven.getBoundingClientRect();
+      return {
+        x: ovenBox.left - frameBox.left + ovenBox.width * OVEN_CAVITY.x,
+        y: ovenBox.top - frameBox.top + ovenBox.height * OVEN_CAVITY.y,
+      };
+    }
+
+    function bakeItemStart(index, total, frameBox) {
+      const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+      const margin = 52;
+      const radiusX = Math.max(80, frameBox.width / 2 - margin);
+      const radiusY = Math.max(70, frameBox.height / 2 - margin);
+      return {
+        x: frameBox.width / 2 + Math.cos(angle) * radiusX,
+        y: frameBox.height / 2 + Math.sin(angle) * radiusY,
+      };
+    }
+
+    async function flyItemsIntoOven() {
+      const frameBox = bakeScene.getBoundingClientRect();
+      const target = ovenCavityPoint();
+      const itemIds = Object.keys(MIX_ITEMS);
+      const tiles = itemIds.map((itemId, index) => {
+        const item = MIX_ITEMS[itemId];
+        const tile = document.createElement("div");
+        tile.className = "bake-item";
+        const image = document.createElement("img");
+        image.src = item.src;
+        image.alt = "";
+        tile.appendChild(image);
+        const start = bakeItemStart(index, itemIds.length, frameBox);
+        tile.style.left = `${start.x}px`;
+        tile.style.top = `${start.y}px`;
+        bakeItems.appendChild(tile);
+        return tile;
+      });
+      await wait(380);
+      tiles.forEach((tile, index) => {
+        later(() => {
+          tile.style.left = `${target.x}px`;
+          tile.style.top = `${target.y}px`;
+          tile.classList.add("is-inside");
+        }, index * 110);
+      });
+      await wait(760 + (tiles.length - 1) * 110 + 80);
+      bakeItems.replaceChildren();
+    }
+
+    async function flashBakeToCake() {
+      bakeFlash.classList.add("is-on");
+      await wait(120);
+      showBakeOven("cake-closed");
+      playOvenDing();
+      await wait(70);
+      bakeFlash.classList.remove("is-on");
+      await wait(160);
+    }
+
+    async function playBakeAnimation() {
+      showBakeOven("open");
+      await setFade(false);
+      await wait(420);
+      await flyItemsIntoOven();
+      await wait(220);
+      showBakeOven("closed");
+      await wait(700);
+      await flashBakeToCake();
+      await wait(720);
+      showBakeOven("cake-open");
+      await wait(1100);
     }
 
     async function confirmMix() {
-      if (transitioning || RESULTS.has(currentScene)) return;
+      if (transitioning || RESULTS.has(currentScene) || mixWordplayOpen) return;
       transitioning = true;
-      setMixOpen(false);
       hideMessage();
       setOvenNote(false);
       kitchenPrompt.classList.remove("is-visible");
@@ -999,9 +1654,19 @@
       cabinetHotspots.classList.add("is-hidden");
       outletHotspots.classList.add("is-hidden");
       kitchenHotspots.classList.add("is-hidden");
+      await playMixWordplay();
+      const won = isWinningMix();
+      resetMixWordplay();
+      setMixOpen(false);
       await setFade(true);
-      setScene(isWinningMix() ? "pass" : "fail", true);
+      if (won) {
+        await playBakeAnimation();
+        await setFade(true);
+      }
+      hideBakeScene();
+      setScene(won ? "pass" : "fail", true);
       await setFade(false);
+      if (won) startWinConfetti();
       transitioning = false;
     }
 
@@ -1224,6 +1889,9 @@
 
     const musicToggle = document.getElementById("musicToggle");
     const ambient = document.getElementById("ambient");
+    const ovenDing = document.getElementById("ovenDing");
+    const winSong = document.getElementById("winSong");
+    const songCredit = document.getElementById("songCredit");
     const MUSIC_KEY = "cooperative-cake-music-default-on";
     let musicOn = localStorage.getItem(MUSIC_KEY) !== "off";
     let waitingForGesture = false;
@@ -1233,15 +1901,29 @@
       musicToggle.setAttribute("aria-pressed", musicOn ? "true" : "false");
     }
 
+    function activeSong() {
+      return currentScene === "pass" ? winSong : ambient;
+    }
+
+    function playOvenDing() {
+      if (!musicOn) return;
+      ovenDing.currentTime = 0;
+      ovenDing.play().catch(() => {});
+    }
+
     async function syncMusic() {
       renderMusicToggle();
       if (!musicOn) {
         ambient.pause();
+        winSong.pause();
         waitingForGesture = false;
         return;
       }
+      const song = activeSong();
+      const other = song === winSong ? ambient : winSong;
+      other.pause();
       try {
-        await ambient.play();
+        await song.play();
         waitingForGesture = false;
       } catch (error) {
         // Browsers block autoplay until the first click or key press.
@@ -1250,7 +1932,7 @@
     }
 
     musicToggle.addEventListener("click", () => {
-      if (musicOn && (ambient.paused || waitingForGesture)) {
+      if (musicOn && (activeSong().paused || waitingForGesture)) {
         syncMusic();
         return;
       }
@@ -1260,7 +1942,7 @@
     });
 
     function unlockMusic() {
-      if (musicOn && (ambient.paused || waitingForGesture)) syncMusic();
+      if (musicOn && (activeSong().paused || waitingForGesture)) syncMusic();
     }
 
     const mixToggle = document.getElementById("mixToggle");
@@ -1270,6 +1952,7 @@
     let mixOpen = false;
 
     function setMixOpen(open) {
+      if (!open && mixWordplayOpen) return;
       mixOpen = open;
       mixPanel.hidden = !open;
       mixPanel.classList.toggle("is-open", open);
@@ -1284,6 +1967,10 @@
 
     mixClose.addEventListener("click", () => {
       setMixOpen(false);
+    });
+
+    mixPanel.addEventListener("click", () => {
+      continueWordplay();
     });
 
     mixConfirm.addEventListener("click", () => {
@@ -1309,6 +1996,14 @@
     window.addEventListener("pointerdown", unlockMusic);
     window.addEventListener("keydown", (event) => {
       unlockMusic();
+      if (
+        (event.key === "Enter" || event.key === " ") &&
+        mixWordplay.classList.contains("is-continue")
+      ) {
+        event.preventDefault();
+        continueWordplay();
+        return;
+      }
       if (
         (event.key === "Enter" || event.key === " ") &&
         message.classList.contains("is-continue") &&
