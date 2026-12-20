@@ -111,9 +111,74 @@
     .message.is-visible {
       opacity: 1;
     }
+
+    .music-toggle {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: pointer;
+      -webkit-text-stroke: 1.5px #fff;
+      paint-order: stroke fill;
+      text-shadow:
+        -1px -1px 0 #fff,
+         1px -1px 0 #fff,
+        -1px  1px 0 #fff,
+         1px  1px 0 #fff,
+         0   -1px 0 #fff,
+         0    1px 0 #fff,
+        -1px  0   0 #fff,
+         1px  0   0 #fff;
+    }
+
+    .music-toggle:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .song-credit {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      z-index: 20;
+      margin: 0;
+      transform: translateX(-50%);
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      text-align: center;
+      pointer-events: none;
+      -webkit-text-stroke: 1.25px #fff;
+      paint-order: stroke fill;
+      text-shadow:
+        -1px -1px 0 #fff,
+         1px -1px 0 #fff,
+        -1px  1px 0 #fff,
+         1px  1px 0 #fff,
+         0   -1px 0 #fff,
+         0    1px 0 #fff,
+        -1px  0   0 #fff,
+         1px  0   0 #fff;
+    }
   </style>
 </head>
 <body>
+  <button class="music-toggle" id="musicToggle" type="button" aria-pressed="true">Music: ON</button>
+  <audio id="ambient" src="assets/petty-pranks.mp3" loop preload="auto"></audio>
+  <p class="song-credit">Song: Petty Pranks [Matt Stewart-Evans]</p>
   <main class="stage">
     <div class="frame" id="frame">
       <img
@@ -246,6 +311,44 @@
         backDoor.dispatchEvent(new Event("click"));
       }
     });
+
+    const musicToggle = document.getElementById("musicToggle");
+    const ambient = document.getElementById("ambient");
+    const MUSIC_KEY = "cooperative-cake-music-default-on";
+    let musicOn = localStorage.getItem(MUSIC_KEY) !== "off";
+
+    function renderMusicToggle() {
+      musicToggle.textContent = musicOn ? "Music: ON" : "Music: OFF";
+      musicToggle.setAttribute("aria-pressed", musicOn ? "true" : "false");
+    }
+
+    async function syncMusic() {
+      renderMusicToggle();
+      if (!musicOn) {
+        ambient.pause();
+        return;
+      }
+      try {
+        await ambient.play();
+      } catch (error) {
+        // Browsers block autoplay until the first click or key press.
+      }
+    }
+
+    musicToggle.addEventListener("click", () => {
+      musicOn = !musicOn;
+      localStorage.setItem(MUSIC_KEY, musicOn ? "on" : "off");
+      syncMusic();
+    });
+
+    function unlockMusic() {
+      if (musicOn && ambient.paused) syncMusic();
+    }
+
+    window.addEventListener("pointerdown", unlockMusic);
+    window.addEventListener("keydown", unlockMusic);
+    renderMusicToggle();
+    syncMusic();
   </script>
 </body>
 </html>
