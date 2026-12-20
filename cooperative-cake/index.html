@@ -118,6 +118,24 @@
       fill: rgba(255, 255, 255, 0.08);
     }
 
+    .door-letter {
+      fill: #000;
+      stroke: #fff;
+      stroke-width: 6;
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+      pointer-events: none;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      user-select: none;
+    }
+
+    .door-letter.is-active {
+      stroke-width: 11;
+    }
+
     .message {
       position: absolute;
       left: 50%;
@@ -379,6 +397,10 @@
       line-height: 1.2;
       cursor: pointer;
       box-shadow: 0 0 0 2px #000;
+    }
+
+    .mix-toggle.is-hidden {
+      display: none;
     }
 
     .mix-panel {
@@ -862,7 +884,7 @@
     <input id="musicVolume" type="range" min="0" max="100" value="100" aria-label="Music volume" />
   </label>
   <button class="scene-back is-hidden" id="sceneBack" type="button">BACK</button>
-  <button class="mix-toggle" id="mixToggle" type="button" aria-expanded="false" aria-controls="mixPanel">MIX INGREDIENTS?</button>
+  <button class="mix-toggle is-hidden" id="mixToggle" type="button" aria-expanded="false" aria-controls="mixPanel" hidden>MIX INGREDIENTS?</button>
   <div class="mix-panel" id="mixPanel" role="dialog" aria-modal="true" aria-labelledby="mixToggle" hidden>
     <button class="mix-close" id="mixClose" type="button" aria-label="Close mix ingredients">X</button>
     <div class="mix-formula">
@@ -935,14 +957,14 @@
         preserveAspectRatio="none"
         aria-label="Hallway doors"
       >
-        <a class="door-link" href="#" data-door="left-near" aria-label="Near left door">
+        <a class="door-link" href="#" data-door="left-near" aria-label="Door A, near left door">
           <polygon
             class="door"
             data-door="left-near"
             points="164,0 276,0 326,52 326,508 238,573 164,573"
           />
         </a>
-        <a class="door-link" href="#" data-door="left-far" aria-label="Far left door">
+        <a class="door-link" href="#" data-door="left-far" aria-label="Door B, far left door">
           <polygon
             class="door"
             data-door="left-far"
@@ -955,23 +977,28 @@
           data-locked="true"
           tabindex="0"
           role="button"
-          aria-label="Locked door at the end of the hallway"
+          aria-label="Door C, locked door at the end of the hallway"
           points="520,261 576,261 576,379 520,379"
         />
-        <a class="door-link" href="#" data-door="right-far" aria-label="Far right door">
+        <a class="door-link" href="#" data-door="right-far" aria-label="Door D, far right door">
           <polygon
             class="door"
             data-door="right-far"
             points="690,106 712,106 712,478 688,478 648,448 648,150"
           />
         </a>
-        <a class="door-link" href="#" data-door="right-near" aria-label="Near right door">
+        <a class="door-link" href="#" data-door="right-near" aria-label="Door E, near right door">
           <polygon
             class="door"
             data-door="right-near"
             points="786,0 890,0 890,573 800,573 730,508 730,48"
           />
         </a>
+        <text class="door-letter" data-door="left-near" x="241" y="132" font-size="168">A</text>
+        <text class="door-letter" data-door="left-far" x="368" y="176" font-size="68">B</text>
+        <text class="door-letter" data-door="back" x="548" y="298" font-size="48">C</text>
+        <text class="door-letter" data-door="right-far" x="680" y="178" font-size="74">D</text>
+        <text class="door-letter" data-door="right-near" x="811" y="132" font-size="168">E</text>
       </svg>
       <svg
         class="hotspots is-hidden"
@@ -1337,6 +1364,9 @@
           overlay.dataset.scene === currentScene && overlay.dataset.target === targetId;
         overlay.classList.toggle("is-visible", visible);
       });
+      document.querySelectorAll(".door-letter").forEach((letter) => {
+        letter.classList.toggle("is-active", letter.dataset.door === targetId);
+      });
     }
 
     function stopFailShake() {
@@ -1504,7 +1534,20 @@
       kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen" && !ovenNoteOpen);
       showHighlight(null);
       syncMusic();
+      syncMixToggle();
       syncResultHudClearance();
+    }
+
+    function syncMixToggle() {
+      const available = currentScene === "kitchen" || CLOSEUPS.has(currentScene);
+      mixToggle.classList.toggle("is-hidden", !available);
+      mixToggle.hidden = !available;
+      if (!available && mixOpen) {
+        mixOpen = false;
+        mixPanel.hidden = true;
+        mixPanel.classList.remove("is-open");
+        mixToggle.setAttribute("aria-expanded", "false");
+      }
     }
 
     function syncResultHudClearance() {
@@ -2131,6 +2174,7 @@
 
     function setMixOpen(open) {
       if (!open && mixWordplayOpen) return;
+      if (open && mixToggle.hidden) return;
       mixOpen = open;
       mixPanel.hidden = !open;
       mixPanel.classList.toggle("is-open", open);
@@ -2140,6 +2184,7 @@
     }
 
     mixToggle.addEventListener("click", () => {
+      if (mixToggle.hidden) return;
       setMixOpen(!mixOpen);
     });
 
