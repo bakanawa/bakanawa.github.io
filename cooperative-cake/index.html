@@ -615,6 +615,84 @@
       display: block;
     }
 
+    .bake-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .bake-scene.is-visible {
+      display: block;
+    }
+
+    .bake-oven {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      image-rendering: auto;
+      pointer-events: none;
+    }
+
+    .bake-items {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bake-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(52px, 9.5vw, 74px);
+      height: clamp(52px, 9.5vw, 74px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #fff;
+      border: 3px solid #000;
+      transform: translate(-50%, -50%);
+      transition:
+        left 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        top 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 760ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        opacity 280ms ease 480ms;
+    }
+
+    .bake-item img {
+      display: block;
+      width: 86%;
+      height: 86%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .bake-item.is-inside {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.28);
+    }
+
+    .bake-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 90ms linear;
+    }
+
+    .bake-flash.is-on {
+      opacity: 1;
+    }
+
     .mix-slot {
       width: 72px;
       height: 72px;
@@ -685,6 +763,10 @@
         -1px  0   0 #fff,
          1px  0   0 #fff;
     }
+
+    .song-credit.is-hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -721,7 +803,9 @@
     </div>
   </div>
   <audio id="ambient" src="assets/petty-pranks.mp3" loop preload="auto"></audio>
-  <p class="song-credit">Song: Petty Pranks [Matt Stewart-Evans]</p>
+  <audio id="ovenDing" src="assets/oven-ding.wav" preload="auto"></audio>
+  <audio id="winSong" src="assets/happy-birthday.mp3" loop preload="auto"></audio>
+  <p class="song-credit" id="songCredit">Song: Petty Pranks [Matt Stewart-Evans]</p>
   <main class="stage">
     <div class="frame" id="frame">
       <img
@@ -879,6 +963,18 @@
         <p>What is this thing...? You don't know how to use this contraption!</p>
         <button class="oven-close" id="ovenClose" type="button" aria-label="Close oven message">X</button>
       </div>
+      <div class="bake-scene" id="bakeScene" hidden>
+        <img
+          class="bake-oven"
+          id="bakeOven"
+          src="assets/oven-open.png"
+          alt="An open empty oven"
+          width="802"
+          height="819"
+        />
+        <div class="bake-items" id="bakeItems" aria-hidden="true"></div>
+        <div class="bake-flash" id="bakeFlash" aria-hidden="true"></div>
+      </div>
       <div class="result-screen" id="resultScreen" hidden>
         <canvas class="result-confetti" id="resultConfetti" aria-hidden="true"></canvas>
         <p class="result-word" id="resultWord">WIN</p>
@@ -938,6 +1034,17 @@
     const resultWinArt = document.getElementById("resultWinArt");
     const resultSubtitle = document.getElementById("resultSubtitle");
     const resultConfetti = document.getElementById("resultConfetti");
+    const bakeScene = document.getElementById("bakeScene");
+    const bakeOven = document.getElementById("bakeOven");
+    const bakeItems = document.getElementById("bakeItems");
+    const bakeFlash = document.getElementById("bakeFlash");
+    const BAKE_OVENS = {
+      open: { src: "assets/oven-open.png", alt: "An open empty oven" },
+      closed: { src: "assets/oven-closed.png", alt: "A closed empty oven" },
+      "cake-closed": { src: "assets/oven-cake-closed.png", alt: "A closed oven with a cake inside" },
+      "cake-open": { src: "assets/oven-cake-open.png", alt: "An open oven with a cake inside" },
+    };
+    const OVEN_CAVITY = { x: 0.489, y: 0.543 };
     const FAIL_TOILET_FRAMES = [
       "assets/fail-toilet-1.png",
       "assets/fail-toilet-2.png",
@@ -1041,6 +1148,10 @@
       "assets/item-sugar.png",
       "assets/overlay-outlet-circle.png",
       "assets/item-outlet.png",
+      "assets/oven-open.png",
+      "assets/oven-closed.png",
+      "assets/oven-cake-closed.png",
+      "assets/oven-cake-open.png",
     ].forEach((src) => {
       const image = new Image();
       image.src = src;
@@ -1225,6 +1336,8 @@
       resultScreen.classList.toggle("is-visible", isResult);
       resultScreen.classList.toggle("is-fail", name === "fail");
       resultScreen.classList.toggle("is-pass", name === "pass");
+      hideBakeScene();
+      songCredit.classList.toggle("is-hidden", name === "pass");
       if (isResult) {
         scene.removeAttribute("src");
         if (name === "pass") {
@@ -1259,6 +1372,7 @@
       if (name !== "kitchen") setOvenNote(false);
       kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen" && !ovenNoteOpen);
       showHighlight(null);
+      syncMusic();
     }
 
     function renderMixSlots() {
@@ -1440,6 +1554,95 @@
       mixWordplayOpen = false;
     }
 
+    function hideBakeScene() {
+      bakeScene.hidden = true;
+      bakeScene.classList.remove("is-visible");
+      bakeItems.replaceChildren();
+      bakeFlash.classList.remove("is-on");
+    }
+
+    function showBakeOven(kind) {
+      const next = BAKE_OVENS[kind];
+      bakeOven.src = next.src;
+      bakeOven.alt = next.alt;
+      bakeScene.hidden = false;
+      bakeScene.classList.add("is-visible");
+    }
+
+    function ovenCavityPoint() {
+      const frameBox = bakeScene.getBoundingClientRect();
+      const ovenBox = bakeOven.getBoundingClientRect();
+      return {
+        x: ovenBox.left - frameBox.left + ovenBox.width * OVEN_CAVITY.x,
+        y: ovenBox.top - frameBox.top + ovenBox.height * OVEN_CAVITY.y,
+      };
+    }
+
+    function bakeItemStart(index, total, frameBox) {
+      const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+      const margin = 52;
+      const radiusX = Math.max(80, frameBox.width / 2 - margin);
+      const radiusY = Math.max(70, frameBox.height / 2 - margin);
+      return {
+        x: frameBox.width / 2 + Math.cos(angle) * radiusX,
+        y: frameBox.height / 2 + Math.sin(angle) * radiusY,
+      };
+    }
+
+    async function flyItemsIntoOven() {
+      const frameBox = bakeScene.getBoundingClientRect();
+      const target = ovenCavityPoint();
+      const itemIds = Object.keys(MIX_ITEMS);
+      const tiles = itemIds.map((itemId, index) => {
+        const item = MIX_ITEMS[itemId];
+        const tile = document.createElement("div");
+        tile.className = "bake-item";
+        const image = document.createElement("img");
+        image.src = item.src;
+        image.alt = "";
+        tile.appendChild(image);
+        const start = bakeItemStart(index, itemIds.length, frameBox);
+        tile.style.left = `${start.x}px`;
+        tile.style.top = `${start.y}px`;
+        bakeItems.appendChild(tile);
+        return tile;
+      });
+      await wait(380);
+      tiles.forEach((tile, index) => {
+        later(() => {
+          tile.style.left = `${target.x}px`;
+          tile.style.top = `${target.y}px`;
+          tile.classList.add("is-inside");
+        }, index * 110);
+      });
+      await wait(760 + (tiles.length - 1) * 110 + 80);
+      bakeItems.replaceChildren();
+    }
+
+    async function flashBakeToCake() {
+      bakeFlash.classList.add("is-on");
+      await wait(120);
+      showBakeOven("cake-closed");
+      playOvenDing();
+      await wait(70);
+      bakeFlash.classList.remove("is-on");
+      await wait(160);
+    }
+
+    async function playBakeAnimation() {
+      showBakeOven("open");
+      await setFade(false);
+      await wait(420);
+      await flyItemsIntoOven();
+      await wait(220);
+      showBakeOven("closed");
+      await wait(700);
+      await flashBakeToCake();
+      await wait(720);
+      showBakeOven("cake-open");
+      await wait(1100);
+    }
+
     async function confirmMix() {
       if (transitioning || RESULTS.has(currentScene) || mixWordplayOpen) return;
       transitioning = true;
@@ -1456,6 +1659,11 @@
       resetMixWordplay();
       setMixOpen(false);
       await setFade(true);
+      if (won) {
+        await playBakeAnimation();
+        await setFade(true);
+      }
+      hideBakeScene();
       setScene(won ? "pass" : "fail", true);
       await setFade(false);
       if (won) startWinConfetti();
@@ -1681,6 +1889,9 @@
 
     const musicToggle = document.getElementById("musicToggle");
     const ambient = document.getElementById("ambient");
+    const ovenDing = document.getElementById("ovenDing");
+    const winSong = document.getElementById("winSong");
+    const songCredit = document.getElementById("songCredit");
     const MUSIC_KEY = "cooperative-cake-music-default-on";
     let musicOn = localStorage.getItem(MUSIC_KEY) !== "off";
     let waitingForGesture = false;
@@ -1690,15 +1901,29 @@
       musicToggle.setAttribute("aria-pressed", musicOn ? "true" : "false");
     }
 
+    function activeSong() {
+      return currentScene === "pass" ? winSong : ambient;
+    }
+
+    function playOvenDing() {
+      if (!musicOn) return;
+      ovenDing.currentTime = 0;
+      ovenDing.play().catch(() => {});
+    }
+
     async function syncMusic() {
       renderMusicToggle();
       if (!musicOn) {
         ambient.pause();
+        winSong.pause();
         waitingForGesture = false;
         return;
       }
+      const song = activeSong();
+      const other = song === winSong ? ambient : winSong;
+      other.pause();
       try {
-        await ambient.play();
+        await song.play();
         waitingForGesture = false;
       } catch (error) {
         // Browsers block autoplay until the first click or key press.
@@ -1707,7 +1932,7 @@
     }
 
     musicToggle.addEventListener("click", () => {
-      if (musicOn && (ambient.paused || waitingForGesture)) {
+      if (musicOn && (activeSong().paused || waitingForGesture)) {
         syncMusic();
         return;
       }
@@ -1717,7 +1942,7 @@
     });
 
     function unlockMusic() {
-      if (musicOn && (ambient.paused || waitingForGesture)) syncMusic();
+      if (musicOn && (activeSong().paused || waitingForGesture)) syncMusic();
     }
 
     const mixToggle = document.getElementById("mixToggle");
