@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cooperative Cake</title>
+  <style>
+    :root {
+      --wall: #c4b4d0;
+      --ink: #2a1840;
+      --paper: #f4e8f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--wall);
+      color: var(--ink);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: var(--wall);
+    }
+
+    .frame {
+      position: relative;
+      width: min(100vw, calc(100dvh * 1024 / 574));
+      height: min(100dvh, calc(100vw * 574 / 1024));
+      background: #000;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .scene,
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+
+    .overlay {
+      opacity: 0;
+    }
+
+    .overlay.is-visible {
+      opacity: 1;
+    }
+
+    .hotspots {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .door-link,
+    .door {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .door {
+      fill: transparent;
+      stroke: transparent;
+    }
+
+    .door-link:focus-visible .door,
+    .door:focus-visible {
+      fill: rgba(255, 255, 255, 0.08);
+    }
+
+    .message {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 0.55rem 0.9rem;
+      max-width: min(90%, 28rem);
+      background: rgba(42, 24, 64, 0.82);
+      color: var(--paper);
+      border: 2px solid #fff;
+      font-size: clamp(0.8rem, 1.6vw, 1rem);
+      letter-spacing: 0.02em;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms linear;
+    }
+
+    .message.is-visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="frame" id="frame">
+      <img
+        class="scene"
+        src="assets/hallway.png"
+        alt="A pixelated hallway with five closed blue doors"
+        width="1024"
+        height="574"
+      />
+      <img class="overlay" data-door="left-near" src="assets/overlay-left-near.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-door="left-far" src="assets/overlay-left-far.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-door="back" src="assets/overlay-back.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-door="right-far" src="assets/overlay-right-far.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-door="right-near" src="assets/overlay-right-near.png" alt="" width="1024" height="574" />
+      <svg
+        class="hotspots"
+        id="hotspots"
+        viewBox="0 0 1024 574"
+        preserveAspectRatio="none"
+        aria-label="Hallway doors"
+      >
+        <a class="door-link" href="#" data-door="left-near" aria-label="Near left door">
+          <polygon
+            class="door"
+            data-door="left-near"
+            points="164,0 276,0 326,52 326,508 238,573 164,573"
+          />
+        </a>
+        <a class="door-link" href="#" data-door="left-far" aria-label="Far left door">
+          <polygon
+            class="door"
+            data-door="left-far"
+            points="340,106 352,106 398,150 398,448 360,482 340,482"
+          />
+        </a>
+        <polygon
+          class="door"
+          data-door="back"
+          data-locked="true"
+          tabindex="0"
+          role="button"
+          aria-label="Locked door at the end of the hallway"
+          points="520,261 576,261 576,379 520,379"
+        />
+        <a class="door-link" href="#" data-door="right-far" aria-label="Far right door">
+          <polygon
+            class="door"
+            data-door="right-far"
+            points="690,106 712,106 712,478 688,478 648,448 648,150"
+          />
+        </a>
+        <a class="door-link" href="#" data-door="right-near" aria-label="Near right door">
+          <polygon
+            class="door"
+            data-door="right-near"
+            points="786,0 890,0 890,573 800,573 730,508 730,48"
+          />
+        </a>
+      </svg>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script>
+    const hotspots = document.getElementById("hotspots");
+    const message = document.getElementById("message");
+    const overlays = [...document.querySelectorAll(".overlay")];
+    const backDoor = document.querySelector('.door[data-door="back"]');
+    const deadLinks = [...document.querySelectorAll(".door-link")];
+
+    let messageTimer = 0;
+
+    function showDoor(doorId) {
+      overlays.forEach((overlay) => {
+        overlay.classList.toggle("is-visible", overlay.dataset.door === doorId);
+      });
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.classList.add("is-visible");
+      window.clearTimeout(messageTimer);
+      messageTimer = window.setTimeout(() => {
+        message.classList.remove("is-visible");
+      }, 1800);
+    }
+
+    function doorFromEvent(event) {
+      const target = event.target.closest("[data-door]");
+      return target ? target.dataset.door : null;
+    }
+
+    hotspots.addEventListener("pointermove", (event) => {
+      showDoor(doorFromEvent(event));
+    });
+
+    hotspots.addEventListener("pointerleave", () => {
+      if (document.activeElement === backDoor || document.activeElement?.classList?.contains("door-link")) {
+        return;
+      }
+      showDoor(null);
+    });
+
+    hotspots.addEventListener("pointerdown", (event) => {
+      showDoor(doorFromEvent(event));
+    });
+
+    deadLinks.forEach((link) => {
+      link.addEventListener("focus", () => showDoor(link.dataset.door));
+      link.addEventListener("blur", () => {
+        if (!hotspots.matches(":hover")) showDoor(null);
+      });
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        showDoor(link.dataset.door);
+      });
+    });
+
+    backDoor.addEventListener("focus", () => showDoor("back"));
+    backDoor.addEventListener("blur", () => {
+      if (!hotspots.matches(":hover")) showDoor(null);
+    });
+    backDoor.addEventListener("click", () => {
+      showDoor("back");
+      showMessage("The door at the end of the hall is locked.");
+    });
+    backDoor.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        backDoor.dispatchEvent(new Event("click"));
+      }
+    });
+  </script>
+</body>
+</html>
