@@ -306,9 +306,45 @@
     }
 
     .music-toggle:focus-visible,
-    .mix-toggle:focus-visible {
+    .mix-toggle:focus-visible,
+    .music-volume input:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 3px;
+    }
+
+    .music-volume {
+      position: fixed;
+      top: 12px;
+      left: 152px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      -webkit-text-stroke: 1.25px #fff;
+      paint-order: stroke fill;
+      text-shadow:
+        -1px -1px 0 #fff,
+         1px -1px 0 #fff,
+        -1px  1px 0 #fff,
+         1px  1px 0 #fff,
+         0   -1px 0 #fff,
+         0    1px 0 #fff,
+        -1px  0   0 #fff,
+         1px  0   0 #fff;
+    }
+
+    .music-volume input {
+      width: 88px;
+      margin: 0;
+      accent-color: #000;
+      cursor: pointer;
     }
 
     .mix-close:focus-visible {
@@ -738,18 +774,19 @@
 
     .song-credit {
       position: fixed;
-      left: 50%;
+      right: 12px;
       bottom: 12px;
+      left: auto;
       z-index: 20;
       margin: 0;
-      transform: translateX(-50%);
+      transform: none;
+      text-align: right;
       color: #000;
       font-family: "Courier New", Courier, monospace;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.03em;
       line-height: 1.2;
-      text-align: center;
       pointer-events: none;
       -webkit-text-stroke: 1.25px #fff;
       paint-order: stroke fill;
@@ -767,10 +804,31 @@
     .song-credit.is-hidden {
       display: none;
     }
+
+    @media (max-width: 640px) {
+      .music-volume {
+        top: 38px;
+        left: 12px;
+      }
+
+      .scene-back {
+        top: 68px;
+      }
+
+      .song-credit {
+        right: 10px;
+        left: 10px;
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body>
   <button class="music-toggle" id="musicToggle" type="button" aria-pressed="true">Music: ON</button>
+  <label class="music-volume" for="musicVolume">
+    Vol
+    <input id="musicVolume" type="range" min="0" max="100" value="100" aria-label="Music volume" />
+  </label>
   <button class="scene-back is-hidden" id="sceneBack" type="button">BACK</button>
   <button class="mix-toggle" id="mixToggle" type="button" aria-expanded="false" aria-controls="mixPanel">MIX INGREDIENTS?</button>
   <div class="mix-panel" id="mixPanel" role="dialog" aria-modal="true" aria-labelledby="mixToggle" hidden>
@@ -1892,9 +1950,21 @@
     const ovenDing = document.getElementById("ovenDing");
     const winSong = document.getElementById("winSong");
     const songCredit = document.getElementById("songCredit");
+    const musicVolume = document.getElementById("musicVolume");
     const MUSIC_KEY = "cooperative-cake-music-default-on";
+    const VOLUME_KEY = "cooperative-cake-volume";
     let musicOn = localStorage.getItem(MUSIC_KEY) !== "off";
     let waitingForGesture = false;
+    const rawVolume = localStorage.getItem(VOLUME_KEY);
+    const savedVolume = rawVolume === null ? NaN : Number(rawVolume);
+    let volumeLevel = Number.isFinite(savedVolume) ? Math.min(1, Math.max(0, savedVolume)) : 1;
+
+    function applyVolume() {
+      ambient.volume = volumeLevel;
+      winSong.volume = volumeLevel;
+      ovenDing.volume = volumeLevel;
+      musicVolume.value = String(Math.round(volumeLevel * 100));
+    }
 
     function renderMusicToggle() {
       musicToggle.textContent = musicOn ? "Music: ON" : "Music: OFF";
@@ -1944,6 +2014,14 @@
     function unlockMusic() {
       if (musicOn && (activeSong().paused || waitingForGesture)) syncMusic();
     }
+
+    musicVolume.addEventListener("input", () => {
+      volumeLevel = Math.min(1, Math.max(0, Number(musicVolume.value) / 100));
+      localStorage.setItem(VOLUME_KEY, String(volumeLevel));
+      applyVolume();
+    });
+
+    applyVolume();
 
     const mixToggle = document.getElementById("mixToggle");
     const mixPanel = document.getElementById("mixPanel");
