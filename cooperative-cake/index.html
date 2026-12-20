@@ -58,6 +58,10 @@
       pointer-events: none;
     }
 
+    .scene.is-photo {
+      image-rendering: auto;
+    }
+
     .overlay {
       opacity: 0;
     }
@@ -73,19 +77,26 @@
       height: 100%;
     }
 
+    .hotspots.is-hidden {
+      display: none;
+    }
+
     .door-link,
-    .door {
+    .door,
+    .item {
       cursor: pointer;
       outline: none;
     }
 
-    .door {
+    .door,
+    .item {
       fill: transparent;
       stroke: transparent;
     }
 
     .door-link:focus-visible .door,
-    .door:focus-visible {
+    .door:focus-visible,
+    .item:focus-visible {
       fill: rgba(255, 255, 255, 0.08);
     }
 
@@ -96,7 +107,7 @@
       transform: translateX(-50%);
       margin: 0;
       padding: 0.55rem 0.9rem;
-      max-width: min(90%, 28rem);
+      max-width: min(92%, 36rem);
       background: rgba(42, 24, 64, 0.82);
       color: var(--paper);
       border: 2px solid #fff;
@@ -109,6 +120,43 @@
     }
 
     .message.is-visible {
+      opacity: 1;
+    }
+
+    .prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 7%;
+      z-index: 4;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 0.55rem 0.9rem;
+      max-width: min(92%, 40rem);
+      background: rgba(42, 24, 64, 0.82);
+      color: var(--paper);
+      border: 2px solid #fff;
+      font-size: clamp(0.8rem, 1.6vw, 1rem);
+      letter-spacing: 0.02em;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .prompt.is-visible {
+      opacity: 1;
+    }
+
+    .fade {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 700ms ease;
+    }
+
+    .fade.is-black {
       opacity: 1;
     }
 
@@ -183,19 +231,24 @@
     <div class="frame" id="frame">
       <img
         class="scene"
+        id="scene"
         src="assets/hallway.png"
         alt="A pixelated hallway with five closed blue doors"
         width="1024"
         height="574"
       />
-      <img class="overlay" data-door="left-near" src="assets/overlay-left-near.png" alt="" width="1024" height="574" />
-      <img class="overlay" data-door="left-far" src="assets/overlay-left-far.png" alt="" width="1024" height="574" />
-      <img class="overlay" data-door="back" src="assets/overlay-back.png" alt="" width="1024" height="574" />
-      <img class="overlay" data-door="right-far" src="assets/overlay-right-far.png" alt="" width="1024" height="574" />
-      <img class="overlay" data-door="right-near" src="assets/overlay-right-near.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="hallway" data-target="left-near" src="assets/overlay-left-near.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="hallway" data-target="left-far" src="assets/overlay-left-far.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="hallway" data-target="back" src="assets/overlay-back.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="hallway" data-target="right-far" src="assets/overlay-right-far.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="hallway" data-target="right-near" src="assets/overlay-right-near.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="kitchen" data-target="cabinet" src="assets/overlay-cabinet.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="kitchen" data-target="oven" src="assets/overlay-oven.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="kitchen" data-target="outlet" src="assets/overlay-outlet.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="kitchen" data-target="fridge" src="assets/overlay-fridge.png" alt="" width="1024" height="574" />
       <svg
         class="hotspots"
-        id="hotspots"
+        id="hallwayHotspots"
         viewBox="0 0 1024 574"
         preserveAspectRatio="none"
         aria-label="Hallway doors"
@@ -238,72 +291,219 @@
           />
         </a>
       </svg>
+      <svg
+        class="hotspots is-hidden"
+        id="kitchenHotspots"
+        viewBox="0 0 1024 574"
+        preserveAspectRatio="none"
+        aria-label="Kitchen items"
+      >
+        <polygon
+          class="item"
+          data-item="oven"
+          tabindex="0"
+          role="button"
+          aria-label="Oven"
+          points="48,165 150,168 185,190 211,205 244,222 285,245 289,320 279,360 271,422 266,474 263,508 253,540 221,548 175,559 128,573 41,573 43,540 48,508 54,480 60,440 69,400 74,360 80,325 86,291 89,280 94,245 97,230 100,215 100,206 78,203 63,194 49,188 44,177 45,168"
+        />
+        <polygon
+          class="item"
+          data-item="outlet"
+          tabindex="0"
+          role="button"
+          aria-label="Outlet"
+          points="307,377 345,377 345,400 343,435 329,436 307,436 305,400"
+        />
+        <polygon
+          class="item"
+          data-item="fridge"
+          tabindex="0"
+          role="button"
+          aria-label="Fridge"
+          points="398,147 676,147 676,200 677,240 680,280 680,360 683,400 683,480 687,520 687,544 653,570 641,570 638,566 634,559 582,556 507,552 428,548 368,544 360,520 364,480 368,400 372,360 376,320 379,280 383,240 383,200 386,160 392,153"
+        />
+        <polygon
+          class="item"
+          data-item="cabinet"
+          tabindex="0"
+          role="button"
+          aria-label="Left cabinet"
+          points="0,136 12,136 37,150 89,175 134,200 134,225 129,250 125,275 123,300 118,325 111,350 107,375 104,400 100,425 96,450 92,475 88,500 84,525 73,550 68,573 0,573"
+        />
+      </svg>
       <p class="message" id="message" role="status" aria-live="polite"></p>
+      <p class="prompt" id="kitchenPrompt">Now... what do we need to BAKE OUR BIG BEAUTIFUL CAKE?</p>
+      <div class="fade" id="fade" aria-hidden="true"></div>
     </div>
   </main>
 
   <script>
-    const hotspots = document.getElementById("hotspots");
+    const scene = document.getElementById("scene");
     const message = document.getElementById("message");
+    const kitchenPrompt = document.getElementById("kitchenPrompt");
+    const fade = document.getElementById("fade");
     const overlays = [...document.querySelectorAll(".overlay")];
+    const hallwayHotspots = document.getElementById("hallwayHotspots");
+    const kitchenHotspots = document.getElementById("kitchenHotspots");
     const backDoor = document.querySelector('.door[data-door="back"]');
-    const deadLinks = [...document.querySelectorAll(".door-link")];
+    const doorLinks = [...document.querySelectorAll(".door-link")];
+    const kitchenItems = [...document.querySelectorAll(".item")];
 
+    const SCENES = {
+      hallway: {
+        src: "assets/hallway.png",
+        alt: "A pixelated hallway with five closed blue doors",
+        photo: false,
+      },
+      living: {
+        src: "assets/living-room.png",
+        alt: "A cluttered living room with a sofa, shelves, and a low table",
+        photo: true,
+      },
+      kitchen: {
+        src: "assets/kitchen.png",
+        alt: "A kitchen with a left cabinet, an oven, an outlet, and a white fridge",
+        photo: true,
+      },
+    };
+
+    const COAST_CLEAR =
+      "Looks like the coast is clear... you head to the kitchen, since that'll probably have what you need.";
+
+    let currentScene = "hallway";
     let messageTimer = 0;
+    let sequenceTimers = [];
+    let transitioning = false;
+    const FADE_MS = 700;
 
-    function showDoor(doorId) {
-      overlays.forEach((overlay) => {
-        overlay.classList.toggle("is-visible", overlay.dataset.door === doorId);
-      });
+    ["assets/living-room.png", "assets/kitchen.png", "assets/overlay-cabinet.png", "assets/overlay-oven.png", "assets/overlay-outlet.png", "assets/overlay-fridge.png"].forEach((src) => {
+      const image = new Image();
+      image.src = src;
+    });
+
+    function clearSequence() {
+      sequenceTimers.forEach((timer) => window.clearTimeout(timer));
+      sequenceTimers = [];
     }
 
-    function showMessage(text) {
+    function later(callback, delay) {
+      sequenceTimers.push(window.setTimeout(callback, delay));
+    }
+
+    function wait(delay) {
+      return new Promise((resolve) => later(resolve, delay));
+    }
+
+    function setFade(black) {
+      fade.classList.toggle("is-black", black);
+      return wait(FADE_MS);
+    }
+
+    function hideMessage() {
+      window.clearTimeout(messageTimer);
+      message.classList.remove("is-visible");
+    }
+
+    function showMessage(text, duration) {
       message.textContent = text;
       message.classList.add("is-visible");
       window.clearTimeout(messageTimer);
-      messageTimer = window.setTimeout(() => {
-        message.classList.remove("is-visible");
+      if (duration) {
+        messageTimer = window.setTimeout(() => {
+          message.classList.remove("is-visible");
+        }, duration);
+      }
+    }
+
+    function showHighlight(targetId) {
+      overlays.forEach((overlay) => {
+        const visible =
+          overlay.dataset.scene === currentScene && overlay.dataset.target === targetId;
+        overlay.classList.toggle("is-visible", visible);
+      });
+    }
+
+    function setScene(name, interactive) {
+      currentScene = name;
+      const next = SCENES[name];
+      scene.src = next.src;
+      scene.alt = next.alt;
+      scene.classList.toggle("is-photo", next.photo);
+      hallwayHotspots.classList.toggle("is-hidden", !(interactive && name === "hallway"));
+      kitchenHotspots.classList.toggle("is-hidden", !(interactive && name === "kitchen"));
+      kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen");
+      showHighlight(null);
+    }
+
+    async function enterThroughDoor() {
+      if (currentScene !== "hallway" || transitioning) return;
+      transitioning = true;
+      clearSequence();
+      hideMessage();
+      kitchenPrompt.classList.remove("is-visible");
+      showHighlight(null);
+      hallwayHotspots.classList.add("is-hidden");
+      await setFade(true);
+      setScene("living", false);
+      await setFade(false);
+      transitioning = false;
+      later(() => {
+        showMessage(COAST_CLEAR);
       }, 1800);
+      later(() => {
+        goToKitchen();
+      }, 5600);
     }
 
-    function doorFromEvent(event) {
-      const target = event.target.closest("[data-door]");
-      return target ? target.dataset.door : null;
+    async function goToKitchen() {
+      if (transitioning) return;
+      transitioning = true;
+      hideMessage();
+      await setFade(true);
+      setScene("kitchen", false);
+      await setFade(false);
+      setScene("kitchen", true);
+      transitioning = false;
     }
 
-    hotspots.addEventListener("pointermove", (event) => {
-      showDoor(doorFromEvent(event));
+    function targetFromEvent(event, attribute) {
+      const target = event.target.closest(`[${attribute}]`);
+      return target ? target.getAttribute(attribute) : null;
+    }
+
+    hallwayHotspots.addEventListener("pointermove", (event) => {
+      showHighlight(targetFromEvent(event, "data-door"));
     });
 
-    hotspots.addEventListener("pointerleave", () => {
+    hallwayHotspots.addEventListener("pointerleave", () => {
       if (document.activeElement === backDoor || document.activeElement?.classList?.contains("door-link")) {
         return;
       }
-      showDoor(null);
+      showHighlight(null);
     });
 
-    hotspots.addEventListener("pointerdown", (event) => {
-      showDoor(doorFromEvent(event));
+    hallwayHotspots.addEventListener("pointerdown", (event) => {
+      showHighlight(targetFromEvent(event, "data-door"));
     });
 
-    deadLinks.forEach((link) => {
-      link.addEventListener("focus", () => showDoor(link.dataset.door));
+    doorLinks.forEach((link) => {
+      link.addEventListener("focus", () => showHighlight(link.dataset.door));
       link.addEventListener("blur", () => {
-        if (!hotspots.matches(":hover")) showDoor(null);
+        if (!hallwayHotspots.matches(":hover")) showHighlight(null);
       });
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        showDoor(link.dataset.door);
+        enterThroughDoor();
       });
     });
 
-    backDoor.addEventListener("focus", () => showDoor("back"));
+    backDoor.addEventListener("focus", () => showHighlight("back"));
     backDoor.addEventListener("blur", () => {
-      if (!hotspots.matches(":hover")) showDoor(null);
+      if (!hallwayHotspots.matches(":hover")) showHighlight(null);
     });
     backDoor.addEventListener("click", () => {
-      showDoor("back");
-      showMessage("The door at the end of the hall is locked.");
+      showHighlight("back");
+      showMessage("The door at the end of the hall is locked.", 1800);
     });
     backDoor.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -312,10 +512,31 @@
       }
     });
 
+    kitchenHotspots.addEventListener("pointermove", (event) => {
+      showHighlight(targetFromEvent(event, "data-item"));
+    });
+
+    kitchenHotspots.addEventListener("pointerleave", () => {
+      if (document.activeElement?.classList?.contains("item")) return;
+      showHighlight(null);
+    });
+
+    kitchenHotspots.addEventListener("pointerdown", (event) => {
+      showHighlight(targetFromEvent(event, "data-item"));
+    });
+
+    kitchenItems.forEach((item) => {
+      item.addEventListener("focus", () => showHighlight(item.dataset.item));
+      item.addEventListener("blur", () => {
+        if (!kitchenHotspots.matches(":hover")) showHighlight(null);
+      });
+    });
+
     const musicToggle = document.getElementById("musicToggle");
     const ambient = document.getElementById("ambient");
     const MUSIC_KEY = "cooperative-cake-music-default-on";
     let musicOn = localStorage.getItem(MUSIC_KEY) !== "off";
+    let waitingForGesture = false;
 
     function renderMusicToggle() {
       musicToggle.textContent = musicOn ? "Music: ON" : "Music: OFF";
@@ -326,23 +547,30 @@
       renderMusicToggle();
       if (!musicOn) {
         ambient.pause();
+        waitingForGesture = false;
         return;
       }
       try {
         await ambient.play();
+        waitingForGesture = false;
       } catch (error) {
         // Browsers block autoplay until the first click or key press.
+        waitingForGesture = true;
       }
     }
 
     musicToggle.addEventListener("click", () => {
+      if (musicOn && (ambient.paused || waitingForGesture)) {
+        syncMusic();
+        return;
+      }
       musicOn = !musicOn;
       localStorage.setItem(MUSIC_KEY, musicOn ? "on" : "off");
       syncMusic();
     });
 
     function unlockMusic() {
-      if (musicOn && ambient.paused) syncMusic();
+      if (musicOn && (ambient.paused || waitingForGesture)) syncMusic();
     }
 
     window.addEventListener("pointerdown", unlockMusic);
