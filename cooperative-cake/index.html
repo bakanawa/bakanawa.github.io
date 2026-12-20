@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+<!--
+  Cooperative Cake credits
+  Project created as part of https://lab.cirquesaw.com/
+  ART by Valerie Meiss
+  GAME and pixel art by Baka Nawa
+  PUZZLE DESIGN by Daniel Gale-Rosen
+  RACOON PARTY / COUCH PARTY by Collin Blackard
+  And entire team for the writing + silliness that only our brains could make!!
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -200,7 +209,7 @@
 
     .scene-back {
       position: fixed;
-      top: 42px;
+      top: 62px;
       left: 12px;
       z-index: 20;
       margin: 0;
@@ -440,13 +449,20 @@
       text-align: center;
     }
 
+    .mix-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 1.15rem auto 0;
+    }
+
+    .mix-clear,
     .mix-confirm {
       display: block;
-      margin: 1.15rem auto 0;
+      margin: 0;
       padding: 0.4rem 0.95rem;
       border: 3px solid #000;
-      background: #000;
-      color: #fff;
       font-family: "Courier New", Courier, monospace;
       font-size: 15px;
       font-weight: 700;
@@ -455,11 +471,24 @@
       cursor: pointer;
     }
 
+    .mix-clear {
+      background: #fff;
+      color: #000;
+    }
+
+    .mix-confirm {
+      background: #000;
+      color: #fff;
+    }
+
+    .mix-clear:focus-visible,
     .mix-confirm:focus-visible {
       outline: 2px solid #000;
       outline-offset: 3px;
     }
 
+    .mix-actions[hidden],
+    .mix-clear[hidden],
     .mix-confirm[hidden] {
       display: none;
     }
@@ -540,6 +569,7 @@
       color: #fff;
       font-family: "Courier New", Courier, monospace;
       text-align: center;
+      --result-hud-clear: 0px;
     }
 
     .result-screen.is-visible {
@@ -553,7 +583,7 @@
 
     .result-word {
       position: absolute;
-      top: 0.45rem;
+      top: calc(0.45rem + var(--result-hud-clear));
       left: 50%;
       z-index: 3;
       transform: translateX(-50%);
@@ -606,13 +636,13 @@
     .result-win-art {
       position: absolute;
       left: 50%;
-      top: 3.15rem;
+      top: calc(3.15rem + var(--result-hud-clear));
       z-index: 1;
       transform: translateX(-50%);
       width: auto;
-      height: calc(100% - 6.55rem);
+      height: calc(100% - 6.55rem - var(--result-hud-clear));
       max-width: min(90%, 44rem);
-      max-height: calc(100% - 6.55rem);
+      max-height: calc(100% - 6.55rem - var(--result-hud-clear));
       margin: 0;
     }
 
@@ -774,13 +804,14 @@
 
     .song-credit {
       position: fixed;
-      right: 12px;
-      bottom: 12px;
-      left: auto;
+      top: 36px;
+      left: 12px;
+      right: auto;
+      bottom: auto;
       z-index: 20;
       margin: 0;
       transform: none;
-      text-align: right;
+      text-align: left;
       color: #000;
       font-family: "Courier New", Courier, monospace;
       font-size: 14px;
@@ -806,19 +837,20 @@
     }
 
     @media (max-width: 640px) {
+      .song-credit {
+        top: 52px;
+        left: 12px;
+        right: 10px;
+        font-size: 12px;
+      }
+
       .music-volume {
-        top: 38px;
+        top: 74px;
         left: 12px;
       }
 
       .scene-back {
-        top: 68px;
-      }
-
-      .song-credit {
-        right: 10px;
-        left: 10px;
-        font-size: 12px;
+        top: 102px;
       }
     }
   </style>
@@ -851,7 +883,10 @@
       <span class="mix-op" aria-hidden="true">=</span>
       <p class="mix-result">THE LAST THING WE NEED FOR OUR CAKE?</p>
     </div>
-    <button class="mix-confirm" id="mixConfirm" type="button">Confirm mix</button>
+    <div class="mix-actions" id="mixActions">
+      <button class="mix-clear" id="mixClear" type="button">Clear</button>
+      <button class="mix-confirm" id="mixConfirm" type="button">Confirm mix</button>
+    </div>
     <div class="mix-wordplay" id="mixWordplay" hidden>
       <p id="mixWordplayEquation"></p>
       <p id="mixWordplayCombined"></p>
@@ -1059,6 +1094,15 @@
   </main>
 
   <script>
+    /*
+      Credits
+      Project created as part of https://lab.cirquesaw.com/
+      ART by Valerie Meiss
+      GAME and pixel art by Baka Nawa
+      PUZZLE DESIGN by Daniel Gale-Rosen
+      RACOON PARTY / COUCH PARTY by Collin Blackard
+      And entire team for the writing + silliness that only our brains could make!!
+    */
     const scene = document.getElementById("scene");
     const message = document.getElementById("message");
     const messageText = document.getElementById("messageText");
@@ -1323,10 +1367,12 @@
       "#111111",
     ];
     const CONFETTI_MS = 2200;
+    const CONFETTI_REPEAT_MS = 10000;
     let confettiFrame = 0;
     let confettiTimer = 0;
+    let confettiRepeatTimer = 0;
 
-    function stopWinConfetti() {
+    function clearWinConfettiBurst() {
       if (confettiFrame) {
         cancelAnimationFrame(confettiFrame);
         confettiFrame = 0;
@@ -1338,6 +1384,33 @@
       resultConfetti.classList.remove("is-active");
       const ctx = resultConfetti.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, resultConfetti.width, resultConfetti.height);
+    }
+
+    function stopWinConfetti() {
+      clearWinConfettiBurst();
+      if (confettiRepeatTimer) {
+        clearTimeout(confettiRepeatTimer);
+        confettiRepeatTimer = 0;
+      }
+    }
+
+    function scheduleWinConfettiRepeat() {
+      if (confettiRepeatTimer) {
+        clearTimeout(confettiRepeatTimer);
+        confettiRepeatTimer = 0;
+      }
+      confettiRepeatTimer = setTimeout(() => {
+        confettiRepeatTimer = 0;
+        if (currentScene === "pass") startWinConfetti();
+      }, CONFETTI_REPEAT_MS);
+    }
+
+    function endWinConfettiBurst() {
+      if (!confettiFrame && !confettiTimer && !resultConfetti.classList.contains("is-active")) {
+        return;
+      }
+      clearWinConfettiBurst();
+      if (currentScene === "pass") scheduleWinConfettiRepeat();
     }
 
     function startWinConfetti() {
@@ -1379,12 +1452,12 @@
         if (elapsed < CONFETTI_MS) {
           confettiFrame = requestAnimationFrame(tick);
         } else {
-          stopWinConfetti();
+          endWinConfettiBurst();
         }
       }
 
       confettiFrame = requestAnimationFrame(tick);
-      confettiTimer = setTimeout(stopWinConfetti, CONFETTI_MS + 80);
+      confettiTimer = setTimeout(endWinConfettiBurst, CONFETTI_MS + 80);
     }
 
     function setScene(name, interactive) {
@@ -1431,6 +1504,23 @@
       kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen" && !ovenNoteOpen);
       showHighlight(null);
       syncMusic();
+      syncResultHudClearance();
+    }
+
+    function syncResultHudClearance() {
+      resultScreen.style.setProperty("--result-hud-clear", "0px");
+      if (!RESULTS.has(currentScene)) return;
+      const hudNodes = [musicToggle, document.querySelector(".music-volume"), songCredit, sceneBack, mixToggle];
+      let hudBottom = 0;
+      hudNodes.forEach((node) => {
+        if (!node || node.classList.contains("is-hidden") || getComputedStyle(node).display === "none") return;
+        hudBottom = Math.max(hudBottom, node.getBoundingClientRect().bottom);
+      });
+      const wordTop = resultWord.getBoundingClientRect().top;
+      const needed = Math.max(0, Math.ceil(hudBottom + 10 - wordTop));
+      if (needed > 0) {
+        resultScreen.style.setProperty("--result-hud-clear", needed + "px");
+      }
     }
 
     function renderMixSlots() {
@@ -1453,6 +1543,12 @@
         slot.setAttribute("aria-label", item.label);
         mixNames[index].textContent = item.shortLabel;
       });
+    }
+
+    function clearMixItems() {
+      if (mixWordplayOpen || transitioning) return;
+      pickedItems = [];
+      renderMixSlots();
     }
 
     function pickMixItem(itemId) {
@@ -1547,6 +1643,7 @@
       mixWordplay.hidden = true;
       mixWordplay.classList.remove("is-visible", "is-continue");
       mixWordplay.removeAttribute("aria-label");
+      mixActions.hidden = false;
       mixConfirm.hidden = false;
       mixWordplay.insertBefore(mixWordplayResult, mixWordplay.querySelector(".mix-wordplay-continue"));
       [mixWordplayEquation, mixWordplayCombined, mixWordplayRemove, mixWordplayResult].forEach((line) => {
@@ -1581,6 +1678,7 @@
 
     async function playMixWordplay() {
       const mix = resolveMix();
+      mixActions.hidden = true;
       mixConfirm.hidden = true;
       mixWordplay.hidden = false;
       mixWordplay.classList.add("is-visible");
@@ -2026,6 +2124,8 @@
     const mixToggle = document.getElementById("mixToggle");
     const mixPanel = document.getElementById("mixPanel");
     const mixClose = document.getElementById("mixClose");
+    const mixActions = document.getElementById("mixActions");
+    const mixClear = document.getElementById("mixClear");
     const mixConfirm = document.getElementById("mixConfirm");
     let mixOpen = false;
 
@@ -2051,6 +2151,11 @@
       continueWordplay();
     });
 
+    mixClear.addEventListener("click", (event) => {
+      event.stopPropagation();
+      clearMixItems();
+    });
+
     mixConfirm.addEventListener("click", () => {
       confirmMix();
     });
@@ -2071,6 +2176,7 @@
       }
     });
 
+    window.addEventListener("resize", syncResultHudClearance);
     window.addEventListener("pointerdown", unlockMusic);
     window.addEventListener("keydown", (event) => {
       unlockMusic();
