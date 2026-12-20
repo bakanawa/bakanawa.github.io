@@ -84,14 +84,18 @@
     .door-link,
     .door,
     .item,
-    .fridge-item {
+    .fridge-item,
+    .cabinet-item,
+    .outlet-item {
       cursor: pointer;
       outline: none;
     }
 
     .door,
     .item,
-    .fridge-item {
+    .fridge-item,
+    .cabinet-item,
+    .outlet-item {
       fill: transparent;
       stroke: transparent;
     }
@@ -99,7 +103,9 @@
     .door-link:focus-visible .door,
     .door:focus-visible,
     .item:focus-visible,
-    .fridge-item:focus-visible {
+    .fridge-item:focus-visible,
+    .cabinet-item:focus-visible,
+    .outlet-item:focus-visible {
       fill: rgba(255, 255, 255, 0.08);
     }
 
@@ -107,10 +113,15 @@
       position: absolute;
       left: 50%;
       bottom: 6%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
       transform: translateX(-50%);
       margin: 0;
       padding: 0.55rem 0.9rem;
-      max-width: min(92%, 36rem);
+      max-width: min(92%, 42rem);
       background: rgba(42, 24, 64, 0.82);
       color: var(--paper);
       border: 2px solid #fff;
@@ -119,11 +130,35 @@
       text-align: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 120ms linear;
+      transition: opacity 450ms ease;
     }
 
     .message.is-visible {
       opacity: 1;
+    }
+
+    .message.is-continue {
+      pointer-events: auto;
+      cursor: pointer;
+      padding-right: 0.7rem;
+    }
+
+    .message p {
+      margin: 0;
+    }
+
+    .message-continue {
+      display: none;
+      flex: 0 0 auto;
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 11px solid #fff;
+    }
+
+    .message.is-continue .message-continue {
+      display: block;
     }
 
     .prompt {
@@ -163,11 +198,11 @@
       opacity: 1;
     }
 
-    .fridge-back {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 5;
+    .scene-back {
+      position: fixed;
+      top: 42px;
+      left: 12px;
+      z-index: 20;
       margin: 0;
       padding: 0.35rem 0.75rem;
       border: 2px solid #fff;
@@ -183,13 +218,62 @@
       box-shadow: 0 0 0 2px #000;
     }
 
-    .fridge-back.is-hidden {
+    .scene-back.is-hidden {
       display: none;
     }
 
-    .fridge-back:focus-visible {
+    .scene-back:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 3px;
+    }
+
+    .oven-note {
+      position: absolute;
+      left: 50%;
+      bottom: 7%;
+      z-index: 4;
+      display: none;
+      align-items: flex-start;
+      gap: 0.7rem;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 0.55rem 0.7rem 0.55rem 0.9rem;
+      max-width: min(92%, 40rem);
+      background: rgba(42, 24, 64, 0.82);
+      color: var(--paper);
+      border: 2px solid #fff;
+      font-size: clamp(0.8rem, 1.6vw, 1rem);
+      letter-spacing: 0.02em;
+      text-align: left;
+    }
+
+    .oven-note.is-visible {
+      display: flex;
+    }
+
+    .oven-note p {
+      margin: 0;
+    }
+
+    .oven-close {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      border: 2px solid #fff;
+      background: transparent;
+      color: #fff;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .oven-close:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
 
     .music-toggle {
@@ -301,6 +385,51 @@
       margin-top: 1.4rem;
     }
 
+    .mix-confirm {
+      display: block;
+      margin: 1.15rem auto 0;
+      padding: 0.4rem 0.95rem;
+      border: 3px solid #000;
+      background: #000;
+      color: #fff;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .mix-confirm:focus-visible {
+      outline: 2px solid #000;
+      outline-offset: 3px;
+    }
+
+    .result-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: none;
+      place-items: center;
+      align-content: center;
+      gap: 0.8rem;
+      background: #000;
+      color: #fff;
+      font-family: "Courier New", Courier, monospace;
+      text-align: center;
+    }
+
+    .result-screen.is-visible {
+      display: grid;
+    }
+
+    .result-word {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+    }
+
     .mix-slot {
       width: 72px;
       height: 72px;
@@ -374,6 +503,7 @@
 </head>
 <body>
   <button class="music-toggle" id="musicToggle" type="button" aria-pressed="true">Music: ON</button>
+  <button class="scene-back is-hidden" id="sceneBack" type="button">BACK</button>
   <button class="mix-toggle" id="mixToggle" type="button" aria-expanded="false" aria-controls="mixPanel">MIX INGREDIENTS?</button>
   <div class="mix-panel" id="mixPanel" role="dialog" aria-modal="true" aria-labelledby="mixToggle" hidden>
     <button class="mix-close" id="mixClose" type="button" aria-label="Close mix ingredients">X</button>
@@ -384,6 +514,7 @@
       <span class="mix-op" aria-hidden="true">=</span>
       <p class="mix-result">THE LAST THING WE NEED FOR OUR CAKE?</p>
     </div>
+    <button class="mix-confirm" id="mixConfirm" type="button">Confirm mix</button>
   </div>
   <audio id="ambient" src="assets/petty-pranks.mp3" loop preload="auto"></audio>
   <p class="song-credit">Song: Petty Pranks [Matt Stewart-Evans]</p>
@@ -413,6 +544,9 @@
       <img class="overlay" data-scene="fridge" data-target="steak" src="assets/overlay-steak.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="fridge" data-target="salad" src="assets/overlay-salad.png" alt="" width="1024" height="574" />
       <img class="overlay" data-scene="fridge" data-target="avocado" src="assets/overlay-avocado.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="cabinet" data-target="fork" src="assets/overlay-fork.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="cabinet" data-target="sugar" src="assets/overlay-sugar.png" alt="" width="1024" height="574" />
+      <img class="overlay" data-scene="outlet" data-target="outlet" src="assets/overlay-outlet-circle.png" alt="" width="1024" height="574" />
       <svg
         class="hotspots"
         id="hallwayHotspots"
@@ -513,9 +647,37 @@
         <polygon class="fridge-item" data-food="salad" tabindex="0" role="button" aria-label="Salad" points="397,463 573,463 573,573 397,573" />
         <polygon class="fridge-item" data-food="avocado" tabindex="0" role="button" aria-label="Avocado" points="556,447 708,447 708,573 556,573" />
       </svg>
-      <button class="fridge-back is-hidden" id="fridgeBack" type="button">BACK</button>
-      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <svg
+        class="hotspots is-hidden"
+        id="cabinetHotspots"
+        viewBox="0 0 1024 574"
+        preserveAspectRatio="none"
+        aria-label="Cabinet items"
+      >
+        <polygon class="cabinet-item" data-food="fork" tabindex="0" role="button" aria-label="Fork" points="228,178 290,178 290,372 228,372" />
+        <polygon class="cabinet-item" data-food="sugar" tabindex="0" role="button" aria-label="Sugar" points="560,145 800,145 800,385 560,385" />
+      </svg>
+      <svg
+        class="hotspots is-hidden"
+        id="outletHotspots"
+        viewBox="0 0 1024 574"
+        preserveAspectRatio="none"
+        aria-label="Outlet circle"
+      >
+        <polygon class="outlet-item" data-food="outlet" tabindex="0" role="button" aria-label="Outlet circle" points="644,272 641,295 632,316 618,334 600,348 579,357 556,360 533,357 512,348 494,334 480,316 471,295 468,272 471,249 480,228 494,210 512,196 533,187 556,184 579,187 600,196 618,210 632,228 641,249" />
+      </svg>
+      <div class="message" id="message" role="status" aria-live="polite">
+        <p id="messageText"></p>
+        <span class="message-continue" aria-hidden="true"></span>
+      </div>
       <p class="prompt" id="kitchenPrompt">Now... what do we need to BAKE OUR BIG BEAUTIFUL CAKE?</p>
+      <div class="oven-note" id="ovenNote" role="status" aria-live="polite">
+        <p>What is this thing...? You don't know how to use this contraption!</p>
+        <button class="oven-close" id="ovenClose" type="button" aria-label="Close oven message">X</button>
+      </div>
+      <div class="result-screen" id="resultScreen" hidden>
+        <p class="result-word" id="resultWord">WIN</p>
+      </div>
       <div class="fade" id="fade" aria-hidden="true"></div>
     </div>
   </main>
@@ -523,18 +685,30 @@
   <script>
     const scene = document.getElementById("scene");
     const message = document.getElementById("message");
+    const messageText = document.getElementById("messageText");
     const kitchenPrompt = document.getElementById("kitchenPrompt");
     const fade = document.getElementById("fade");
     const overlays = [...document.querySelectorAll(".overlay")];
     const hallwayHotspots = document.getElementById("hallwayHotspots");
     const kitchenHotspots = document.getElementById("kitchenHotspots");
     const fridgeHotspots = document.getElementById("fridgeHotspots");
-    const fridgeBack = document.getElementById("fridgeBack");
+    const cabinetHotspots = document.getElementById("cabinetHotspots");
+    const outletHotspots = document.getElementById("outletHotspots");
+    const sceneBack = document.getElementById("sceneBack");
+    const ovenNote = document.getElementById("ovenNote");
+    const ovenClose = document.getElementById("ovenClose");
     const backDoor = document.querySelector('.door[data-door="back"]');
     const doorLinks = [...document.querySelectorAll(".door-link")];
     const kitchenItems = [...document.querySelectorAll(".item")];
     const fridgeItems = [...document.querySelectorAll(".fridge-item")];
+    const cabinetItems = [...document.querySelectorAll(".cabinet-item")];
+    const outletItems = [...document.querySelectorAll(".outlet-item")];
     const mixSlots = [document.getElementById("mixSlotA"), document.getElementById("mixSlotB")];
+    const resultScreen = document.getElementById("resultScreen");
+    const resultWord = document.getElementById("resultWord");
+    const CLOSEUPS = new Set(["fridge", "outlet", "cabinet"]);
+    const RESULTS = new Set(["pass", "fail"]);
+    const TEXT_FADE_MS = 450;
 
     const SCENES = {
       hallway: {
@@ -557,9 +731,19 @@
         alt: "An open fridge with food on three shelves",
         photo: false,
       },
+      outlet: {
+        src: "assets/outlet-close.png",
+        alt: "A close-up of a white wall outlet",
+        photo: true,
+      },
+      cabinet: {
+        src: "assets/cabinet-drawer.png",
+        alt: "An open drawer with a fork, knife, spoon, and a bag of sugar",
+        photo: false,
+      },
     };
 
-    const FRIDGE_ITEMS = {
+    const MIX_ITEMS = {
       quorn: { src: "assets/item-quorn.png", label: "Quorn crispy nuggets" },
       liquor: { src: "assets/item-liquor.png", label: "Liquor bottle" },
       milk: { src: "assets/item-milk.png", label: "Milk" },
@@ -567,8 +751,15 @@
       steak: { src: "assets/item-steak.png", label: "Steak" },
       salad: { src: "assets/item-salad.png", label: "Salad" },
       avocado: { src: "assets/item-avocado.png", label: "Avocado" },
+      fork: { src: "assets/item-fork.png", label: "Fork" },
+      sugar: { src: "assets/item-sugar.png", label: "Sugar" },
+      outlet: { src: "assets/item-outlet.png", label: "Outlet" },
     };
 
+    const DOOR_INTRO =
+      "Someone in the apartment opens the door, and you introduce yourself as Mx. Ray C Uhn, the... house inspector. The human house inspector.";
+    const ONCE_OVER =
+      "They give you a once-over... and shrug, letting you step inside.";
     const COAST_CLEAR =
       "Looks like the coast is clear... you head to the kitchen, since that'll probably have what you need.";
 
@@ -577,6 +768,7 @@
     let sequenceTimers = [];
     let transitioning = false;
     let pickedItems = [];
+    let ovenNoteOpen = false;
     const FADE_MS = 700;
 
     [
@@ -601,6 +793,14 @@
       "assets/item-steak.png",
       "assets/item-salad.png",
       "assets/item-avocado.png",
+      "assets/outlet-close.png",
+      "assets/cabinet-drawer.png",
+      "assets/overlay-fork.png",
+      "assets/overlay-sugar.png",
+      "assets/item-fork.png",
+      "assets/item-sugar.png",
+      "assets/overlay-outlet-circle.png",
+      "assets/item-outlet.png",
     ].forEach((src) => {
       const image = new Image();
       image.src = src;
@@ -624,19 +824,57 @@
       return wait(FADE_MS);
     }
 
+    let continueResolver = null;
+
     function hideMessage() {
       window.clearTimeout(messageTimer);
-      message.classList.remove("is-visible");
+      message.classList.remove("is-visible", "is-continue");
+      message.removeAttribute("tabindex");
+      message.removeAttribute("aria-label");
     }
 
     function showMessage(text, duration) {
-      message.textContent = text;
+      messageText.textContent = text;
+      message.classList.remove("is-continue");
+      message.removeAttribute("tabindex");
+      message.removeAttribute("aria-label");
       message.classList.add("is-visible");
       window.clearTimeout(messageTimer);
       if (duration) {
         messageTimer = window.setTimeout(() => {
           message.classList.remove("is-visible");
         }, duration);
+      }
+    }
+
+    function showContinueMessage(text) {
+      showMessage(text);
+      message.classList.add("is-continue");
+      message.tabIndex = 0;
+      message.setAttribute("aria-label", `${text} Click to continue.`);
+    }
+
+    function waitForContinue() {
+      return new Promise((resolve) => {
+        continueResolver = resolve;
+      });
+    }
+
+    function continueDialog() {
+      if (!continueResolver || !message.classList.contains("is-continue")) return;
+      const resolve = continueResolver;
+      continueResolver = null;
+      message.classList.remove("is-continue");
+      message.removeAttribute("tabindex");
+      message.removeAttribute("aria-label");
+      resolve();
+    }
+
+    function setOvenNote(open) {
+      ovenNoteOpen = open;
+      ovenNote.classList.toggle("is-visible", open);
+      if (currentScene === "kitchen") {
+        kitchenPrompt.classList.toggle("is-visible", !open);
       }
     }
 
@@ -650,15 +888,27 @@
 
     function setScene(name, interactive) {
       currentScene = name;
-      const next = SCENES[name];
-      scene.src = next.src;
-      scene.alt = next.alt;
-      scene.classList.toggle("is-photo", next.photo);
+      const isResult = RESULTS.has(name);
+      resultScreen.hidden = !isResult;
+      resultScreen.classList.toggle("is-visible", isResult);
+      if (isResult) {
+        resultWord.textContent = name === "pass" ? "WIN" : "FAIL";
+        scene.removeAttribute("src");
+        scene.alt = name === "pass" ? "Win screen" : "Fail screen";
+      } else {
+        const next = SCENES[name];
+        scene.src = next.src;
+        scene.alt = next.alt;
+        scene.classList.toggle("is-photo", next.photo);
+      }
       hallwayHotspots.classList.toggle("is-hidden", !(interactive && name === "hallway"));
       kitchenHotspots.classList.toggle("is-hidden", !(interactive && name === "kitchen"));
       fridgeHotspots.classList.toggle("is-hidden", !(interactive && name === "fridge"));
-      fridgeBack.classList.toggle("is-hidden", !(interactive && name === "fridge"));
-      kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen");
+      cabinetHotspots.classList.toggle("is-hidden", !(interactive && name === "cabinet"));
+      outletHotspots.classList.toggle("is-hidden", !(interactive && name === "outlet"));
+      sceneBack.classList.toggle("is-hidden", !(interactive && (CLOSEUPS.has(name) || RESULTS.has(name))));
+      if (name !== "kitchen") setOvenNote(false);
+      kitchenPrompt.classList.toggle("is-visible", interactive && name === "kitchen" && !ovenNoteOpen);
       showHighlight(null);
     }
 
@@ -671,7 +921,7 @@
           slot.setAttribute("aria-label", index === 0 ? "First ingredient slot" : "Second ingredient slot");
           return;
         }
-        const item = FRIDGE_ITEMS[itemId];
+        const item = MIX_ITEMS[itemId];
         const image = document.createElement("img");
         image.src = item.src;
         image.alt = "";
@@ -681,8 +931,8 @@
       });
     }
 
-    function pickFridgeItem(itemId) {
-      if (!FRIDGE_ITEMS[itemId]) return;
+    function pickMixItem(itemId) {
+      if (!MIX_ITEMS[itemId]) return;
       pickedItems.push(itemId);
       if (pickedItems.length > 2) pickedItems.shift();
       renderMixSlots();
@@ -699,19 +949,29 @@
       await setFade(true);
       setScene("living", false);
       await setFade(false);
-      transitioning = false;
-      later(() => {
-        showMessage(COAST_CLEAR);
-      }, 1800);
-      later(() => {
-        goToKitchen();
-      }, 5600);
+      await playLivingIntro();
+    }
+
+    async function fadeLivingBeat(text) {
+      if (currentScene !== "living") return;
+      showContinueMessage(text);
+      await waitForContinue();
+      if (currentScene !== "living") return;
+      hideMessage();
+      await wait(TEXT_FADE_MS);
+    }
+
+    async function playLivingIntro() {
+      await wait(900);
+      await fadeLivingBeat(DOOR_INTRO);
+      await fadeLivingBeat(ONCE_OVER);
+      await fadeLivingBeat(COAST_CLEAR);
+      await goToKitchen();
     }
 
     async function goToKitchen() {
-      if (transitioning) return;
-      transitioning = true;
       hideMessage();
+      await wait(TEXT_FADE_MS);
       await setFade(true);
       setScene("kitchen", false);
       await setFade(false);
@@ -719,25 +979,66 @@
       transitioning = false;
     }
 
-    async function openFridge() {
-      if (currentScene !== "kitchen" || transitioning) return;
+    function isWinningMix() {
+      return (
+        pickedItems.length === 2 &&
+        pickedItems.includes("sugar") &&
+        pickedItems.includes("milk")
+      );
+    }
+
+    async function confirmMix() {
+      if (transitioning || RESULTS.has(currentScene)) return;
       transitioning = true;
+      setMixOpen(false);
       hideMessage();
+      setOvenNote(false);
       kitchenPrompt.classList.remove("is-visible");
       showHighlight(null);
+      fridgeHotspots.classList.add("is-hidden");
+      cabinetHotspots.classList.add("is-hidden");
+      outletHotspots.classList.add("is-hidden");
       kitchenHotspots.classList.add("is-hidden");
       await setFade(true);
-      setScene("fridge", true);
+      setScene(isWinningMix() ? "pass" : "fail", true);
       await setFade(false);
       transitioning = false;
     }
 
-    async function closeFridge() {
-      if (currentScene !== "fridge" || transitioning) return;
+    async function retryFromResult() {
+      if (!RESULTS.has(currentScene) || transitioning) return;
+      transitioning = true;
+      sceneBack.classList.add("is-hidden");
+      pickedItems = [];
+      renderMixSlots();
+      await setFade(true);
+      setScene("kitchen", true);
+      await setFade(false);
+      transitioning = false;
+    }
+
+    async function openCloseup(sceneName) {
+      if (currentScene !== "kitchen" || transitioning) return;
+      transitioning = true;
+      hideMessage();
+      setOvenNote(false);
+      kitchenPrompt.classList.remove("is-visible");
+      showHighlight(null);
+      kitchenHotspots.classList.add("is-hidden");
+      await setFade(true);
+      setScene(sceneName, true);
+      await setFade(false);
+      transitioning = false;
+    }
+
+    async function closeCloseup() {
+      if (!CLOSEUPS.has(currentScene) || transitioning) return;
       transitioning = true;
       showHighlight(null);
       fridgeHotspots.classList.add("is-hidden");
-      fridgeBack.classList.add("is-hidden");
+      cabinetHotspots.classList.add("is-hidden");
+      outletHotspots.classList.add("is-hidden");
+      sceneBack.classList.add("is-hidden");
       await setFade(true);
       setScene("kitchen", true);
       await setFade(false);
@@ -809,7 +1110,10 @@
         if (!kitchenHotspots.matches(":hover")) showHighlight(null);
       });
       item.addEventListener("click", () => {
-        if (item.dataset.item === "fridge") openFridge();
+        if (item.dataset.item === "fridge") openCloseup("fridge");
+        else if (item.dataset.item === "outlet") openCloseup("outlet");
+        else if (item.dataset.item === "cabinet") openCloseup("cabinet");
+        else if (item.dataset.item === "oven") setOvenNote(true);
       });
       item.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -832,8 +1136,13 @@
       showHighlight(targetFromEvent(event, "data-food"));
     });
 
-    fridgeBack.addEventListener("click", () => {
-      closeFridge();
+    sceneBack.addEventListener("click", () => {
+      if (RESULTS.has(currentScene)) retryFromResult();
+      else closeCloseup();
+    });
+
+    ovenClose.addEventListener("click", () => {
+      setOvenNote(false);
     });
 
     fridgeItems.forEach((item) => {
@@ -843,7 +1152,67 @@
       });
       item.addEventListener("click", () => {
         showHighlight(item.dataset.food);
-        pickFridgeItem(item.dataset.food);
+        pickMixItem(item.dataset.food);
+      });
+      item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          item.dispatchEvent(new Event("click"));
+        }
+      });
+    });
+
+    cabinetHotspots.addEventListener("pointermove", (event) => {
+      showHighlight(targetFromEvent(event, "data-food"));
+    });
+
+    cabinetHotspots.addEventListener("pointerleave", () => {
+      if (document.activeElement?.classList?.contains("cabinet-item")) return;
+      showHighlight(null);
+    });
+
+    cabinetHotspots.addEventListener("pointerdown", (event) => {
+      showHighlight(targetFromEvent(event, "data-food"));
+    });
+
+    cabinetItems.forEach((item) => {
+      item.addEventListener("focus", () => showHighlight(item.dataset.food));
+      item.addEventListener("blur", () => {
+        if (!cabinetHotspots.matches(":hover")) showHighlight(null);
+      });
+      item.addEventListener("click", () => {
+        showHighlight(item.dataset.food);
+        pickMixItem(item.dataset.food);
+      });
+      item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          item.dispatchEvent(new Event("click"));
+        }
+      });
+    });
+
+    outletHotspots.addEventListener("pointermove", (event) => {
+      showHighlight(targetFromEvent(event, "data-food"));
+    });
+
+    outletHotspots.addEventListener("pointerleave", () => {
+      if (document.activeElement?.classList?.contains("outlet-item")) return;
+      showHighlight(null);
+    });
+
+    outletHotspots.addEventListener("pointerdown", (event) => {
+      showHighlight(targetFromEvent(event, "data-food"));
+    });
+
+    outletItems.forEach((item) => {
+      item.addEventListener("focus", () => showHighlight(item.dataset.food));
+      item.addEventListener("blur", () => {
+        if (!outletHotspots.matches(":hover")) showHighlight(null);
+      });
+      item.addEventListener("click", () => {
+        showHighlight(item.dataset.food);
+        pickMixItem(item.dataset.food);
       });
       item.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -897,6 +1266,7 @@
     const mixToggle = document.getElementById("mixToggle");
     const mixPanel = document.getElementById("mixPanel");
     const mixClose = document.getElementById("mixClose");
+    const mixConfirm = document.getElementById("mixConfirm");
     let mixOpen = false;
 
     function setMixOpen(open) {
@@ -916,17 +1286,56 @@
       setMixOpen(false);
     });
 
+    mixConfirm.addEventListener("click", () => {
+      confirmMix();
+    });
+
+    message.addEventListener("click", () => {
+      continueDialog();
+    });
+
+    document.querySelector(".frame").addEventListener("click", () => {
+      if (mixOpen) return;
+      continueDialog();
+    });
+
+    message.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        continueDialog();
+      }
+    });
+
     window.addEventListener("pointerdown", unlockMusic);
     window.addEventListener("keydown", (event) => {
       unlockMusic();
+      if (
+        (event.key === "Enter" || event.key === " ") &&
+        message.classList.contains("is-continue") &&
+        !mixOpen
+      ) {
+        event.preventDefault();
+        continueDialog();
+        return;
+      }
       if (event.key === "Escape" && mixOpen) {
         event.preventDefault();
         setMixOpen(false);
         return;
       }
-      if (event.key === "Escape" && currentScene === "fridge") {
+      if (event.key === "Escape" && ovenNoteOpen) {
         event.preventDefault();
-        closeFridge();
+        setOvenNote(false);
+        return;
+      }
+      if (event.key === "Escape" && CLOSEUPS.has(currentScene)) {
+        event.preventDefault();
+        closeCloseup();
+        return;
+      }
+      if (event.key === "Escape" && RESULTS.has(currentScene)) {
+        event.preventDefault();
+        retryFromResult();
       }
     });
     renderMusicToggle();
