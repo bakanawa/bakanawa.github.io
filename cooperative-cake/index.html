@@ -187,8 +187,14 @@
       --bottom-h: 4.8rem;
     }
 
-    .stage.is-result {
+    .stage.is-result,
+    .stage.is-baking {
       --bottom-h: 0px;
+    }
+
+    .stage.is-baking .goal-bar,
+    .stage.is-baking .mix-panel {
+      display: none;
     }
 
     .living-continue {
@@ -294,7 +300,10 @@
     }
 
     .mix-panel.is-open {
-      display: block;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(30rem, 1fr);
+      align-items: center;
+      column-gap: 1.5rem;
     }
 
     .mix-close {
@@ -306,7 +315,7 @@
       align-items: flex-start;
       justify-content: center;
       gap: 0.7rem;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       margin-top: 0.2rem;
     }
 
@@ -318,11 +327,19 @@
       min-width: 84px;
     }
 
+    .mix-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
     .mix-name {
       margin: 0;
       min-height: 1.15em;
       max-width: 7.2rem;
-      font-size: 1.25rem;
+      font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       line-height: 1.15;
@@ -376,13 +393,13 @@
     }
 
     .mix-hint-text {
-      margin: 0.45rem 0 0;
+      margin: 0;
       color: #e07000;
-      font-size: clamp(1.05rem, 2.1vw, 1.4rem);
+      font-size: clamp(1.4rem, 2.05vw, 1.7rem);
       font-weight: 700;
-      letter-spacing: 0.03em;
-      line-height: 1.35;
-      text-align: center;
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+      text-align: left;
     }
 
     .mix-hint-text p {
@@ -550,13 +567,14 @@
 
     .bake-oven {
       position: absolute;
-      left: 0;
+      left: 50%;
       top: 50%;
-      width: 100%;
-      height: auto;
-      max-width: none;
-      transform: translateY(-50%);
-      object-fit: fill;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
       image-rendering: auto;
       pointer-events: none;
     }
@@ -627,9 +645,9 @@
     }
 
     .mix-slot {
-      width: 72px;
-      height: 72px;
-      flex: 0 0 72px;
+      width: 84px;
+      height: 84px;
+      flex: 0 0 84px;
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -660,9 +678,9 @@
     }
 
     .mix-result {
-      margin: 1.15rem 0 0;
+      margin: 1.35rem 0 0;
       max-width: 18rem;
-      font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+      font-size: clamp(1.55rem, 2.8vw, 2rem);
       font-weight: 700;
       letter-spacing: 0.03em;
       line-height: 1.3;
@@ -672,7 +690,7 @@
     @media (max-width: 640px) {
       :root {
         --goal-h: clamp(10.4rem, 28vh, 14rem);
-        --mix-h: clamp(18rem, 46vh, 23rem);
+        --mix-h: clamp(22rem, 58vh, 28rem);
       }
 
       .goal-text {
@@ -684,32 +702,51 @@
         font-size: 22px;
       }
 
+      .mix-panel.is-open {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        column-gap: 0.45rem;
+        padding: 0.4rem 0.45rem 0.5rem;
+      }
+
       .mix-name,
       .mix-result {
-        font-size: 1.35rem;
+        font-size: 0.95rem;
       }
 
       .mix-hint-text {
-        font-size: 0.92rem;
+        font-size: clamp(0.82rem, 3.1vw, 1.05rem);
       }
 
       .mix-clear {
-        font-size: 22px;
+        font-size: 18px;
       }
 
       .mix-confirm {
-        font-size: 16px;
+        font-size: 15px;
+      }
+
+      .mix-formula {
+        flex-wrap: wrap;
+        gap: 0.28rem;
+      }
+
+      .mix-pick {
+        min-width: 52px;
       }
 
       .mix-op {
-        font-size: 2.2rem;
-        margin-top: 1.2rem;
+        font-size: 1.35rem;
+        margin-top: 0.7rem;
+      }
+
+      .mix-result {
+        margin-top: 0.7rem;
       }
 
       .mix-slot {
-        width: 72px;
-        height: 72px;
-        flex-basis: 72px;
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
       }
 
       .fridge-label {
@@ -900,33 +937,35 @@
     <button class="living-continue" id="livingContinue" type="button" hidden>Continue</button>
     <div class="mix-panel" id="mixPanel" role="region" aria-label="Mix ingredients" hidden>
       <button class="mix-close" id="mixClose" type="button" aria-label="Close mix ingredients" hidden>X</button>
-      <div class="mix-formula">
-        <div class="mix-pick">
-          <div class="mix-slot" id="mixSlotA" role="img" aria-label="First ingredient slot"></div>
-          <p class="mix-name" id="mixNameA"></p>
-        </div>
-        <span class="mix-op" aria-hidden="true">+</span>
-        <div class="mix-pick">
-          <div class="mix-slot" id="mixSlotB" role="img" aria-label="Second ingredient slot"></div>
-          <p class="mix-name" id="mixNameB"></p>
-        </div>
-        <span class="mix-op" aria-hidden="true">-</span>
-        <div class="mix-pick">
-          <div class="mix-slot" id="mixSlotC" role="img" aria-label="Third ingredient slot"></div>
-          <p class="mix-name" id="mixNameC"></p>
-        </div>
-        <span class="mix-op" aria-hidden="true">=</span>
-        <p class="mix-result" id="mixResult">?</p>
-      </div>
       <div class="mix-hint-text" id="mixHint">
         <p class="mix-hint-label">HINT:</p>
         <p><span class="hint-a">OLIVE</span> + <span class="hint-b">QUORN</span> - <span class="hint-c">MILK</span> = <span class="hint-keep">O</span><span class="hint-cut">LI</span><span class="hint-keep">VEQUORN</span> = <span class="hint-keep">OVEQUORN</span></p>
         <p><span class="hint-a">SALAD</span> + <span class="hint-b">CREAM</span> - <span class="hint-c">STEAK</span> = <span class="hint-cut">S</span><span class="hint-cut">A</span><span class="hint-keep">L</span><span class="hint-cut">A</span><span class="hint-keep">DCR</span><span class="hint-cut">EA</span><span class="hint-keep">M</span> = <span class="hint-keep">LDCRM</span></p>
         <p><span class="hint-box hint-a">????</span> + <span class="hint-box hint-b">????</span> - <span class="hint-box hint-c">????</span> = <span class="hint-box hint-keep">????</span> = <span class="hint-keep">OVEN</span></p>
       </div>
-      <div class="mix-actions" id="mixActions">
-        <button class="mix-clear" id="mixClear" type="button">Clear</button>
-        <button class="mix-confirm" id="mixConfirm" type="button">Submit</button>
+      <div class="mix-controls">
+        <div class="mix-formula">
+          <div class="mix-pick">
+            <div class="mix-slot" id="mixSlotA" role="img" aria-label="First ingredient slot"></div>
+            <p class="mix-name" id="mixNameA"></p>
+          </div>
+          <span class="mix-op" aria-hidden="true">+</span>
+          <div class="mix-pick">
+            <div class="mix-slot" id="mixSlotB" role="img" aria-label="Second ingredient slot"></div>
+            <p class="mix-name" id="mixNameB"></p>
+          </div>
+          <span class="mix-op" aria-hidden="true">-</span>
+          <div class="mix-pick">
+            <div class="mix-slot" id="mixSlotC" role="img" aria-label="Third ingredient slot"></div>
+            <p class="mix-name" id="mixNameC"></p>
+          </div>
+          <span class="mix-op" aria-hidden="true">=</span>
+          <p class="mix-result" id="mixResult">?</p>
+        </div>
+        <div class="mix-actions" id="mixActions">
+          <button class="mix-clear" id="mixClear" type="button">Clear</button>
+          <button class="mix-confirm" id="mixConfirm" type="button">Submit</button>
+        </div>
       </div>
     </div>
   </main>
@@ -1275,6 +1314,7 @@
       resultScreen.classList.toggle("is-fail", name === "fail");
       resultScreen.classList.toggle("is-pass", name === "pass");
       hideBakeScene();
+      stage.classList.remove("is-baking");
       if (isResult) {
         scene.removeAttribute("src");
         if (name === "pass") {
@@ -1571,6 +1611,7 @@
       kitchenHotspots.classList.add("is-hidden");
       const won = isWinningMix();
       setMixOpen(false);
+      if (won) stage.classList.add("is-baking");
       await setFade(true);
       if (won) {
         await playBakeAnimation();
